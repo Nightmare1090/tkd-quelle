@@ -5,6 +5,9 @@ on:
     # Dienstags stündlich. Zeiten in UTC: 02:00 UTC = 4 Uhr Sommerzeit / 3 Uhr Winterzeit.
     # update.py überspringt alles vor 4 Uhr Berliner Zeit und hört auf, sobald die Daten aktuell sind.
     - cron: "0 2-22 * * 2"
+    # Mittwoch bis Sonntag dreimal täglich als Ausweichtermin, falls der FVB später hochlädt:
+    # 7/13/19 UTC = 8/14/20 Uhr Winterzeit, 9/15/21 Uhr Sommerzeit. Montags (Spieltag) nie.
+    - cron: "0 7,13,19 * * 0,3-6"
   workflow_dispatch:       # per Knopfdruck: ruft immer ab
 
 permissions:
