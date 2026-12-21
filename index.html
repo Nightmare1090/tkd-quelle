@@ -94,6 +94,22 @@ tr.me .bar{background:var(--g)}
 .ser tfoot td{font-weight:800;border-top:2px solid var(--line);border-bottom:0}
 @media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Eigene Seiten */
+section.page[hidden]{display:none}
+nav a[aria-current="page"]{background:var(--g2);color:#fff}
+nav a[aria-current="page"]:hover,nav a[aria-current="page"]:focus-visible{background:var(--g3);color:#fff}
+.go{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.go a{display:flex;flex-direction:column;gap:4px;min-height:112px;padding:16px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--g2);border-radius:6px;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+.go a:hover,.go a:focus-visible{border-color:var(--g);transform:translateY(-2px);outline:none}
+.go b{font:italic 900 22px/1.1 "Exo 2",sans-serif}
+.go span{color:var(--muted);font-size:14px}
+.go em{margin-top:auto;color:var(--g);font-style:normal;font-weight:800;font-size:14px}
+.go a.on{border-left-color:#ff3b3b}
+.go a.on em{color:#ff6b6b}
+@media(max-width:1000px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.go a{transition:none}.go a:hover{transform:none}}
+
 /* Spieltage */
 .days{display:grid;gap:8px}
 details{background:var(--panel);border:1px solid var(--line);border-radius:6px}
@@ -173,10 +189,10 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 <header><div class="in">
   <a class="mark" href="#top">R3sG</a>
   <span class="team" id="teamLiga">TKD Quelle (2)</span>
-  <nav><a href="#live">Live</a><a href="#tabelle">Tabelle</a><a href="#statistik">Statistik</a><a href="#spieltage">Spieltage</a><a href="#bahnen">Bahnen</a></nav>
+  <nav><a href="#top">Start</a><a href="#live">Live</a><a href="#tabelle">Tabelle</a><a href="#statistik">Statistik</a><a href="#spieltage">Spieltage</a><a href="#bahnen">Bahnen</a></nav>
 </div></header>
 
-<section class="band hero" id="top"><div class="in">
+<section class="band hero page" id="top"><div class="in">
   <div>
     <div class="kick" id="kick">Nächster Spieltag</div>
     <h1 id="match">TKD Quelle (2)</h1>
@@ -241,7 +257,17 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
   </div>
 </div></section>
 
-<section class="band live" id="live" style="background:#070b16;border-bottom:1px solid var(--line)"><div class="in">
+<section class="band page" id="weiter" style="padding-top:0;background:var(--bg)"><div class="in">
+  <div class="go">
+    <a href="#live" id="goLive"><b>Live</b><span id="goLiveTxt">Twitch-Stream von gutholz_berlin</span><em>Zuschauen →</em></a>
+    <a href="#tabelle"><b>Tabelle</b><span id="goTab">Aktueller Stand der Liga</span><em>Ansehen →</em></a>
+    <a href="#statistik"><b>Statistik</b><span id="goStat">Schnitte und Serien der Spieler</span><em>Ansehen →</em></a>
+    <a href="#spieltage"><b>Spieltage</b><span id="goDays">Alle Termine und Ergebnisse</span><em>Ansehen →</em></a>
+    <a href="#bahnen"><b>Bahnen</b><span id="goHalls">Adressen und Routen</span><em>Ansehen →</em></a>
+  </div>
+</div></section>
+
+<section class="band live page" id="live" style="background:#070b16;border-bottom:1px solid var(--line)"><div class="in">
   <div class="screen" id="screen"><p>Twitch-Player wird geladen …</p></div>
   <div>
     <span class="pill" id="pill">Offline</span>
@@ -251,7 +277,7 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
   </div>
 </div></section>
 
-<section class="band sec" id="tabelle"><div class="in">
+<section class="band sec page" id="tabelle"><div class="in">
   <h2 id="tTitle">Tabelle</h2>
   <p class="sub" id="tSub"></p>
   <div class="scroll"><table>
@@ -262,7 +288,7 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
   <p class="hint" id="hinweis"></p>
 </div></section>
 
-<section class="band sec st" id="statistik" style="background:#080b10;border-top:1px solid var(--line)"><div class="in">
+<section class="band sec st page" id="statistik" style="background:#080b10;border-top:1px solid var(--line)"><div class="in">
   <h2>Statistik</h2>
   <p class="sub" id="sSub">Spielerwerte aus der Schnittliste des FVB</p>
   <div class="kpis" id="kpis"></div>
@@ -277,13 +303,13 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
   <p class="note">Wird nach jedem Spieltag automatisch ergänzt. Der FVB veröffentlicht immer nur den neuesten Spieltag, deshalb beginnt die Aufzeichnung mit dem 07.12.2026. Gelb = beste Serie des Abends.</p>
 </div></section>
 
-<section class="band sec" id="spieltage" style="background:#080b10;border-block:1px solid var(--line)"><div class="in">
+<section class="band sec page" id="spieltage" style="background:#080b10;border-block:1px solid var(--line)"><div class="in">
   <h2>Alle Spieltage</h2>
   <p class="sub">Saison 2026/27 · Hinrunde und danach Aufstiegs- bzw. Abstiegsrunde. Zum Aufklappen tippen, dann siehst du alle Begegnungen des Abends.</p>
   <div class="days" id="days"></div>
 </div></section>
 
-<section class="band sec" id="bahnen"><div class="in">
+<section class="band sec page" id="bahnen"><div class="in">
   <h2>Die Bahnen</h2>
   <p class="sub">Wo TKD Quelle (2) diese Saison spielt. Adressen bitte vor der Fahrt kurz prüfen.</p>
   <div class="halls" id="halls"></div>
@@ -440,6 +466,13 @@ function show(data) {
       }).join('') + '</tr>').join('') + '</tbody><tfoot><tr><td>Team</td>' + ds.map(d => '<td>' + myPins(d) + '</td>').join('') + '</tr></tfoot>' : '';
   }
 
+
+  // Kacheln auf der Startseite
+  if (tp) { const r = tp.tabelle.find(x => x[2] === ME); if (r) $('goTab').textContent = 'Platz ' + r[0] + ' in der ' + tp.liga + ' · ' + r[4] + ' Punkte'; }
+  if (S && S.liste.length) { const b = [...S.liste].filter(r => r[2] >= Math.ceil(S.spieltag * 2)).sort((a, c) => parseFloat(c[4].replace(',', '.')) - parseFloat(a[4].replace(',', '.')))[0]; if (b) { const [l, f] = b[1].split(', '); $('goStat').textContent = 'Bester Schnitt: ' + (f ? f + ' ' + l : l) + ' ' + b[4]; } }
+  $('goDays').textContent = days.length + ' Spieltage · ' + (nextIdx === -1 ? 'Saison beendet' : 'nächster am ' + de(days[nextIdx].d));
+  $('goHalls').textContent = new Set(days.map(x => x.hk)).size + ' Bowlingbahnen mit Route';
+
   // Alle Spieltage, nach Runde gruppiert
   let html = '', pi = -1;
   days.forEach((x, i) => {
@@ -527,6 +560,8 @@ const screen = document.getElementById('screen'), pill = document.getElementById
 const bar = document.getElementById('liveBar'), text = document.getElementById('liveText');
 const setLive = on => {
   bar.classList.toggle('on', on);
+  document.getElementById('goLive').classList.toggle('on', on);
+  document.getElementById('goLiveTxt').textContent = on ? 'Gerade LIVE auf Twitch!' : 'Gerade offline · Twitch gutholz_berlin';
   pill.classList.toggle('on', on);
   pill.innerHTML = on ? '<span class="dot"></span>LIVE' : 'Offline';
   text.textContent = on ? 'Gerade live! Ton ist zuerst aus, tippe im Player auf den Lautsprecher.' : 'Gerade offline. Spieltage, Training und Gaming live bei ' + CH + '. Folge dem Kanal, dann sagt Twitch dir Bescheid, sobald es losgeht.';
@@ -544,6 +579,26 @@ s.onload = () => {
 };
 s.onerror = fail;
 document.body.appendChild(s);
+}
+</script>
+<script>
+{
+// Jede Rubrik ist eine eigene Seite: #live, #tabelle, #statistik, #spieltage, #bahnen; sonst Start
+const START = ['top', 'weiter'];
+const PAGES = { top: 'Start', live: 'Live', tabelle: 'Tabelle', statistik: 'Statistik', spieltage: 'Spieltage', bahnen: 'Bahnen' };
+const secs = [...document.querySelectorAll('section.page')];
+const links = [...document.querySelectorAll('nav a')];
+const route = first => {
+  let id = location.hash.slice(1);
+  if (!PAGES[id] || id === 'weiter') id = 'top';
+  secs.forEach(s => { s.hidden = id === 'top' ? !START.includes(s.id) : s.id !== id; });
+  links.forEach(a => { if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.title = (id === 'top' ? '' : PAGES[id] + ' · ') + 'TKD Quelle Bowling';
+  if (!first) window.scrollTo(0, 0);
+};
+window.addEventListener('hashchange', () => route(false));
+route(true);
+window.scrollTo(0, 0);
 }
 </script>
 </body>
