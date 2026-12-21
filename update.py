@@ -1,9 +1,16 @@
-"""Holt die aktuelle Tabelle der Oberliga B von fvb-berlin.de und schreibt data.json.
+"""Holt Spielpläne und Tabellen der Oberligen A-D von fvb-berlin.de und schreibt data.json.
 
-Läuft automatisch per GitHub Action: dienstags ab 4 Uhr (Berlin) stündlich, bis die
-Daten des letzten Spieltags da sind; danach ruft es nichts mehr ab. Ergebnisse
-früherer Spieltage bleiben in data.json erhalten, neue kommen dazu.
-Mit FORCE=true (manueller Start) wird immer abgerufen.
+Die Saison hat zwei Phasen:
+  1. Hinrunde in Oberliga A oder B (18 Spieltage).
+  2. Danach spielen die Plätze 1-5 von A und B in Oberliga C (Aufstiegsrunde),
+     die Plätze 6-10 in Oberliga D (Abstiegsrunde). Deren Spielpläne nennen statt
+     Mannschaften Platzhalter wie "2. OL-B"; die werden aufgelöst, sobald die
+     Hinrunde vorbei ist.
+Das Programm findet selbst heraus, wo TEAM gerade spielt.
+
+Läuft per GitHub Action: dienstags ab 4 Uhr (Berlin) stündlich, Mittwoch bis Sonntag
+dreimal täglich. Es ruft nur ab, solange das Ergebnis des letzten Spieltags fehlt oder
+noch kein künftiger Spieltag bekannt ist. Mit FORCE=true wird immer abgerufen.
 """
 import io
 import json
@@ -18,127 +25,200 @@ from zoneinfo import ZoneInfo
 import pdfplumber
 import requests
 
-LIGA = "Oberliga B"
+TEAM = "TKD Quelle (2)"
+LIGEN = ["A", "B", "C", "D"]
 SEITE = "https://www.fvb-berlin.de/stadt-oberliga"
 BASIS = "https://www.fvb-berlin.de/"
 DATEI = Path(__file__).with_name("data.json")
 UA = {"User-Agent": "Mozilla/5.0 (Bowling-Tabelle Update)"}
-
-# Teamnummern wie im Spielplan der Saison 2026/27
-TEAMS = {
-    1: "FG Südwest",
-    2: "Greenhorn 72 (4)",
-    3: "CityRillas Berlin Hasenheide (2)",
-    4: "Bundesdruckerei",
-    5: "SV Weißblau Allianz",
-    6: "BowlHouse Berlin 2001",
-    7: "TKD Quelle (2)",
-    8: "Team MV",
-    9: "Team Iratus",
-    10: "Team Bowling World (3)",
-}
-
-
-# Spieltage der Saison 2026/27 (aus dem Spielplan)
-SPIELTAGE = [
-    "2026-09-07", "2026-09-14", "2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12",
-    "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07",
-    "2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-08", "2027-02-15",
-]
 BERLIN = ZoneInfo("Europe/Berlin")
-FRUEHESTE_STUNDE = 4  # vorher nicht versuchen
-
-
-def letzter_spieltag(heute: date) -> str | None:
-    """Datum (TT.MM.JJJJ) des letzten Spieltags vor heute, oder None vor Saisonbeginn."""
-    vorbei = [d for d in SPIELTAGE if date.fromisoformat(d) < heute]
-    if not vorbei:
-        return None
-    j, m, t = vorbei[-1].split("-")
-    return f"{t}.{m}.{j}"
+FRUEHESTE_STUNDE = 4
 
 
 def norm(s: str) -> str:
-    s = unicodedata.normalize("NFKC", s)
-    return re.sub(r"\s+", " ", s).strip()
+    return re.sub(r"[ \t]+", " ", unicodedata.normalize("NFKC", s)).strip()
 
 
-# längste Namen zuerst, damit "Team Bowling World (3)" nicht als Teil eines anderen erkannt wird
-NAMEN = sorted(((norm(n), nr) for nr, n in TEAMS.items()), key=lambda x: -len(x[0]))
-NAME_RE = "|".join(re.escape(n) for n, _ in NAMEN)
-NR = dict(NAMEN)
+def iso(d: str) -> str:
+    t, m, j = d.split(".")
+    return f"{j}-{m}-{t}"
 
 
-def tabelle_url() -> str:
+def pdf_text(url: str) -> str:
+    data = requests.get(url, headers=UA, timeout=60).content
+    with pdfplumber.open(io.BytesIO(data)) as p:
+        return "\n".join(norm(l) for l in (p.pages[0].extract_text() or "").splitlines())
+
+
+def liga_von(text: str) -> str | None:
+    m = re.search(r"Oberliga([A-D])", text.replace(" ", ""))
+    return m.group(1) if m else None
+
+
+def links() -> dict:
     html = requests.get(SEITE, headers=UA, timeout=60).text
-    i = html.find(LIGA)
-    if i < 0:
-        raise SystemExit(f"'{LIGA}' nicht auf {SEITE} gefunden")
-    links = re.findall(r"_files/ugd/[0-9a-f_]+\.pdf", html[i:i + 20000])
-    if len(links) < 2:
-        raise SystemExit("PDF-Links nicht gefunden")
-    return BASIS + links[1]  # erster Link = Spielplan, zweiter = Tabelle
+    out = {}
+    for l in LIGEN:
+        i = html.find(f"Oberliga {l}")
+        found = re.findall(r"_files/ugd/[0-9a-f_]+\.pdf", html[i:i + 20000]) if i >= 0 else []
+        if len(found) >= 2:
+            out[l] = (BASIS + found[0], BASIS + found[1])
+    return out
 
 
-def lesen(url: str) -> dict:
-    pdf = requests.get(url, headers=UA, timeout=60).content
-    with pdfplumber.open(io.BytesIO(pdf)) as p:
-        text = norm(p.pages[0].extract_text() or "")
-    if LIGA.replace(" ", "") not in text.replace(" ", ""):
-        raise SystemExit("PDF ist nicht die Tabelle der " + LIGA)
+def spielplan(url: str, liga: str) -> dict:
+    text = pdf_text(url)
+    if liga_von(text) != liga:
+        raise ValueError(f"Spielplan ist nicht Oberliga {liga}")
+    zeilen = text.splitlines()
+    titel = next((m.group(1) for z in zeilen if (m := re.fullmatch(r"-\s*(.+?)\s*-", z))), "Hinrunde")
+    kopf = next(i for i, z in enumerate(zeilen) if z.startswith("Datum Halle Start"))
+    start = max(i for i, z in enumerate(zeilen[:kopf]) if "Oberliga" in z.replace(" ", "") or re.fullmatch(r"-.*-", z)) + 1
+    s = " ".join(zeilen[start:kopf])
+    teams, pos, k = {}, 0, 1
+    while s.startswith(f"{k} ", pos):
+        a = pos + len(f"{k} ")
+        e = s.find(f" {k + 1} ", a)
+        teams[k] = s[a:e if e >= 0 else len(s)].strip()
+        if e < 0:
+            break
+        pos, k = e + 1, k + 1
+    tage = []
+    for z in zeilen[kopf + 1:]:
+        m = re.fullmatch(r"\d+ (\d\d\.\d\d\.\d{4}) (.+?) (\d\d)[:.](\d\d) ((?:\d+ - \d+ ?)+)", z)
+        if m:
+            paare = [[int(a), int(b)] for a, b in re.findall(r"(\d+) - (\d+)", m.group(5))]
+            tage.append([iso(m.group(1)), m.group(2), f"{m.group(3)}:{m.group(4)}", paare])
+    if len(teams) < 4 or not tage:
+        raise ValueError(f"Spielplan Oberliga {liga} nicht lesbar ({len(teams)} Teams, {len(tage)} Tage)")
+    return {"liga": f"Oberliga {liga}", "titel": titel, "teams": teams, "tage": tage, "quelle": url}
 
+
+def tabelle(url: str, liga: str) -> dict:
+    text = pdf_text(url)
+    if liga_von(text) != liga:
+        raise ValueError(f"Tabelle ist nicht Oberliga {liga}")
     m = re.search(r"Ergebnisse vom (\d+)\. Spieltag am (\d\d\.\d\d\.\d{4})", text)
     if not m:
-        raise SystemExit("Spieltag/Datum nicht gefunden")
-    spieltag, datum = int(m.group(1)), m.group(2)
-
-    teil_erg = text[m.end():text.find("Tabellenstand")]
-    erg = []
-    for z in re.finditer(rf"({NAME_RE}) \d+ ({NAME_RE}) \d+ (\d+:\d+) (\d+:\d+)", teil_erg):
-        erg.append([NR[z.group(1)], NR[z.group(2)], z.group(3), z.group(4)])
-
-    teil_tab = text[text.find("Tabellenstand"):text.find("Ligarekorde")]
+        raise ValueError(f"Spieltag in Tabelle Oberliga {liga} nicht gefunden")
+    zeilen = text.splitlines()
     tab = []
-    for z in re.finditer(
-        rf"(\d+)\. (\d+)\. ({NAME_RE}) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+,\d+) (\d+) (\d+)", teil_tab
-    ):
-        g = z.groups()
-        tab.append([int(g[0]), int(g[1]), NR[g[2]], int(g[3]), int(g[4]), int(g[5]), int(g[6]),
-                    int(g[7]), g[8], int(g[9]), int(g[10])])
+    for z in zeilen:
+        r = re.fullmatch(r"(\d+)\. (\d+)\. (.+?) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+,\d+) (\d+) (\d+)", z)
+        if r:
+            g = r.groups()
+            tab.append([int(g[0]), int(g[1]), g[2], int(g[3]), int(g[4]), int(g[5]), int(g[6]),
+                        int(g[7]), g[8], int(g[9]), int(g[10])])
+    namen = sorted({r[2] for r in tab} | {"ohne Gegner"}, key=len, reverse=True)
+    nre = "|".join(re.escape(n) for n in namen)
+    erg = []
+    for z in zeilen:
+        r = re.fullmatch(rf"({nre}) \d+ ({nre}) \d+ (\d+:\d+) (\d+:\d+)", z)
+        if r:
+            erg.append(list(r.groups()))
+    if len(tab) < 4 or not erg:
+        raise ValueError(f"Tabelle Oberliga {liga} nicht lesbar ({len(tab)} Zeilen, {len(erg)} Ergebnisse)")
+    return {"spieltag": int(m.group(1)), "datum": m.group(2), "tabelle": tab, "ergebnisse": erg, "quelle": url}
 
-    if len(tab) != len(TEAMS) or len(erg) != len(TEAMS) // 2:
-        raise SystemExit(f"Unerwartetes PDF-Format: {len(tab)} Tabellenzeilen, {len(erg)} Ergebnisse")
-    return {"spieltag": spieltag, "datum": datum, "tabelle": tab, "ergebnisse": erg, "quelle": url}
+
+def fertig(sp: dict, tb: dict | None) -> bool:
+    """Ist die Phase durchgespielt (Tabelle vom letzten Spieltag des Plans)?"""
+    return bool(tb) and iso(tb["datum"]) == sp["tage"][-1][0]
+
+
+def sammeln() -> dict:
+    sp, tb = {}, {}
+    for l, (u_sp, u_tb) in links().items():
+        try:
+            sp[l] = spielplan(u_sp, l)
+        except Exception as e:  # noqa: BLE001 - andere Ligen dürfen fehlen
+            print(f"Warnung: {e}")
+        try:
+            tb[l] = tabelle(u_tb, l)
+        except Exception as e:  # noqa: BLE001
+            print(f"Warnung: {e}")
+
+    # Tabellen nur verwenden, wenn sie zu diesem Spielplan gehören (nicht Vorsaison)
+    for l in list(tb):
+        if l not in sp or iso(tb[l]["datum"]) not in {t[0] for t in sp[l]["tage"]}:
+            tb.pop(l)
+
+    erste = next((l for l in ("A", "B") if l in sp and TEAM in sp[l]["teams"].values()), None)
+    if not erste:
+        raise SystemExit(f"{TEAM} in keinem Spielplan von Oberliga A/B gefunden")
+    phasen = [(erste, sp[erste])]
+
+    # Platzhalter "n. OL-X" auflösen, wo die Hinrunde von X fertig ist
+    endplatz = {}
+    for l in ("A", "B"):
+        if l in sp and fertig(sp[l], tb.get(l)):
+            for r in tb[l]["tabelle"]:
+                endplatz[f"{r[0]}. OL-{l}"] = r[2]
+    hinweis = []
+    for l in ("C", "D"):
+        if l not in sp:
+            continue
+        roh = sp[l]["teams"]
+        plaetze = sorted({int(m.group(1)) for v in roh.values() if (m := re.match(rf"(\d+)\. OL-{erste}$", v))})
+        if plaetze:
+            hinweis.append(f"Plätze {plaetze[0]}–{plaetze[-1]} → Oberliga {l} ({sp[l]['titel']})")
+        sp[l]["teams"] = {k: endplatz.get(v, v) for k, v in roh.items()}
+        if TEAM in sp[l]["teams"].values():
+            phasen.append((l, sp[l]))
+
+    out = []
+    for l, p in phasen:
+        t = tb.get(l)
+        out.append({
+            "liga": p["liga"], "titel": p["titel"],
+            "teams": {str(k): v for k, v in p["teams"].items()},
+            "tage": p["tage"],
+            "tabelle": t["tabelle"] if t else None,
+            "stand": {"spieltag": t["spieltag"], "datum": t["datum"]} if t else None,
+            "quellen": [p["quelle"]] + ([t["quelle"]] if t else []),
+            "_erg": (iso(t["datum"]), t["ergebnisse"]) if t else None,
+        })
+    return {"phasen": out, "hinweis": " · ".join(hinweis)}
+
+
+def daten_aktuell(alt: dict, heute: date) -> bool:
+    tage = sorted(t[0] for p in alt.get("phasen", []) for t in p["tage"])
+    if not tage:
+        return False
+    vorbei = [d for d in tage if d < heute.isoformat()]
+    kuenftig = [d for d in tage if d >= heute.isoformat()]
+    if not kuenftig:
+        return False  # nächste Phase noch unbekannt -> nachsehen
+    return not vorbei or vorbei[-1] in alt.get("ergebnisse", {})
 
 
 def main() -> None:
     alt = json.loads(DATEI.read_text("utf-8")) if DATEI.exists() else {}
     jetzt = datetime.now(BERLIN)
-    erwartet = letzter_spieltag(jetzt.date())
     if os.environ.get("FORCE") != "true":
         if jetzt.hour < FRUEHESTE_STUNDE:
             print(f"Noch vor {FRUEHESTE_STUNDE} Uhr in Berlin, kein Versuch")
             return
-        if erwartet is None or alt.get("stand", {}).get("datum") == erwartet:
-            print(f"Schon aktuell (letzter Spieltag {erwartet}), kein Abruf nötig")
+        if daten_aktuell(alt, jetzt.date()):
+            print("Schon aktuell, kein Abruf nötig")
             return
 
-    neu = lesen(tabelle_url())
-    if erwartet and neu["datum"] != erwartet:
-        print(f"FVB hat den Spieltag vom {erwartet} noch nicht hochgeladen (PDF-Stand {neu['datum']})")
-    ergebnisse = alt.get("ergebnisse", {})
-    ergebnisse[str(neu["spieltag"])] = neu["ergebnisse"]
-    daten = {
-        "stand": {"spieltag": neu["spieltag"], "datum": neu["datum"]},
-        "tabelle": neu["tabelle"],
-        "ergebnisse": dict(sorted(ergebnisse.items(), key=lambda kv: int(kv[0]))),
-        "quelle": neu["quelle"],
-    }
+    neu = sammeln()
+    # nur Einträge im Datumsformat übernehmen (ältere data.json zählte nach Spieltagsnummer)
+    ergebnisse = {k: v for k, v in alt.get("ergebnisse", {}).items() if re.fullmatch(r"\d{4}-\d\d-\d\d", k)}
+    for p in neu["phasen"]:
+        if p["_erg"]:
+            ergebnisse[p["_erg"][0]] = p["_erg"][1]
+        del p["_erg"]
+    daten = {"team": TEAM, "hinweis": neu["hinweis"], "phasen": neu["phasen"],
+             "ergebnisse": dict(sorted(ergebnisse.items()))}
     if daten == alt:
         print("Keine Änderung")
         return
     DATEI.write_text(json.dumps(daten, ensure_ascii=False, indent=1) + "\n", "utf-8")
-    print(f"Aktualisiert: {neu['spieltag']}. Spieltag vom {neu['datum']}")
+    aktuell = next((p for p in reversed(daten["phasen"]) if p["stand"]), None)
+    print("Aktualisiert:", ", ".join(p["liga"] + " (" + p["titel"] + ")" for p in daten["phasen"]),
+          "| Stand", aktuell["stand"]["datum"] if aktuell else "-")
 
 
 if __name__ == "__main__":

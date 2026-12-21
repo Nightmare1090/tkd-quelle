@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TKD Quelle Bowling</title>
-<meta name="claude:search" content="Bowling-Teamseite für TKD Quelle (2) in der Oberliga B der Berliner Bowlingliga. Zeigt den nächsten Spieltag mit Bahn, Adresse und Uhrzeit, die aktuelle Tabelle und alle 18 Spieltage der Saison 2026/27. Dunkles Design in Blau und Gelb im Gaming-Stil mit eigenem Kalender-Button, der einen Monatskalender aller Spieltage öffnet.">
+<meta name="claude:search" content="Bowling-Teamseite für TKD Quelle (2) in der Oberliga der Berliner Bowlingliga. Zeigt den nächsten Spieltag mit Bahn, Adresse und Uhrzeit, die aktuelle Tabelle und alle Spieltage der Saison 2026/27, auch nach dem Wechsel in die Aufstiegs- oder Abstiegsrunde. Dunkles Design in Blau und Gelb im Gaming-Stil mit eigenem Kalender-Button, der einen Monatskalender aller Spieltage öffnet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,800;1,800;1,900&display=swap">
 <style>
@@ -71,6 +71,10 @@ tr.me td:first-child,tr.me td:nth-child(2){color:var(--g);font-weight:800}
 .bar{display:inline-block;height:8px;background:var(--g3);border-radius:4px;vertical-align:middle;margin-right:8px}
 tr.me .bar{background:var(--g)}
 .note{color:var(--muted);font-size:14px;margin-top:14px}
+.hint{margin:14px 0 0;padding:12px 16px;border-left:4px solid var(--g);background:var(--panel);font-size:15px}
+.hint:empty{display:none}
+.ph{font-size:clamp(20px,3vw,26px);color:var(--g);margin:18px 0 4px}
+.ph:first-child{margin-top:0}
 
 /* Spieltage */
 .days{display:grid;gap:8px}
@@ -132,7 +136,7 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 
 <header><div class="in">
   <a class="mark" href="#top">R3sG</a>
-  <span class="team">TKD Quelle (2) · Oberliga B</span>
+  <span class="team" id="teamLiga">TKD Quelle (2)</span>
   <nav><a href="#tabelle">Tabelle</a><a href="#spieltage">Spieltage</a><a href="#bahnen">Bahnen</a></nav>
 </div></header>
 
@@ -157,7 +161,7 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
           <path d="M35 19c-2.2 0-2.8 2.4-2 4.6.4 1.1.2 1.9-.6 3-1.2 1.6-1.6 3.6-1 6 .5 2 1.8 3.4 3.6 3.4s3.1-1.4 3.6-3.4c.6-2.4.2-4.4-1-6-.8-1.1-1-1.9-.6-3 .8-2.2.2-4.6-2-4.6z" fill="#eef6ea"/>
           <path d="M32.8 26.5h4.4" stroke="#2f7bff" stroke-width="1.6"/>
         </svg>
-        <span>Kalender<small>Alle 18 Spieltage</small></span>
+        <span>Kalender<small id="calSub">Alle Spieltage</small></span>
       </button>
       <a class="route" id="route" href="#" target="_blank" rel="noopener">Route planen</a>
     </div>
@@ -209,17 +213,18 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
     <tbody id="tbody"></tbody>
   </table></div>
   <p class="note">Sortiert nach Gesamtwertung (Bonus + Punkte). Pfeil = Veränderung zum letzten Spieltag.</p>
+  <p class="hint" id="hinweis"></p>
 </div></section>
 
 <section class="band sec" id="spieltage" style="background:#080b10;border-block:1px solid var(--line)"><div class="in">
   <h2>Alle Spieltage</h2>
-  <p class="sub">Saison 2026/27 · zum Aufklappen tippen, dann siehst du alle Begegnungen des Abends.</p>
+  <p class="sub">Saison 2026/27 · Hinrunde und danach Aufstiegs- bzw. Abstiegsrunde. Zum Aufklappen tippen, dann siehst du alle Begegnungen des Abends.</p>
   <div class="days" id="days"></div>
 </div></section>
 
 <section class="band sec" id="bahnen"><div class="in">
   <h2>Die Bahnen</h2>
-  <p class="sub">Wo die Oberliga B diese Saison spielt. Adressen bitte vor der Fahrt kurz prüfen.</p>
+  <p class="sub">Wo TKD Quelle (2) diese Saison spielt. Adressen bitte vor der Fahrt kurz prüfen.</p>
   <div class="halls" id="halls"></div>
 </div></section>
 
@@ -243,10 +248,7 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 
 <script>
 {
-const ME = 7;
-// Ersatzdaten, falls data.json nicht geladen werden kann. Die echten Daten schreibt update.py.
-const FALLBACK = { stand: { spieltag: 12, datum: '07.12.2026' }, ergebnisse: { '12': [[9,7,'2:6','2256:2280'],[8,2,'2:6','2132:2196'],[4,6,'0:8','2027:2258'],[5,1,'2:6','2307:2515'],[3,10,'4:4','2129:2123']] } };
-const T = {1:'FG Südwest',2:'Greenhorn 72 (4)',3:'CityRillas Berlin Hasenheide (2)',4:'Bundesdruckerei',5:'SV Weißblau Allianz',6:'BowlHouse Berlin 2001',7:'TKD Quelle (2)',8:'Team MV',9:'Team Iratus',10:'Team Bowling World (3)'};
+// Bahnen: Kurzname aus dem FVB-Spielplan -> [Name, Adresse]
 const H = {
   'Hasenheide':['Bowling Hasenheide','Hasenheide 108, 10967 Berlin'],
   'Bowlplay':['Bowlplay Berlin','Am Borsigturm 2, 13507 Berlin'],
@@ -258,160 +260,162 @@ const H = {
   'Berolina':['Berolina Bowling Lounge','Kleiststraße 3–6, 10787 Berlin'],
   'Schöneiche':['B1 Sport & Freizeit','August-Borsig-Ring 9, 15566 Schöneiche bei Berlin']
 };
-const D = [
- ['2026-09-07','Hasenheide','17:30',[[3,6],[1,7],[2,5],[8,10],[9,4]]],
- ['2026-09-14','Bowlplay','17:30',[[7,5],[2,4],[8,1],[3,9],[6,10]]],
- ['2026-09-21','Big Bowl','18:00',[[2,8],[10,3],[7,9],[6,4],[1,5]]],
- ['2026-09-28','Motawi','18:00',[[1,3],[6,9],[4,10],[5,8],[7,2]]],
- ['2026-10-05','Studio','18:00',[[5,9],[4,1],[6,2],[10,7],[8,3]]],
- ['2026-10-12','Hasenheide','17:30',[[10,2],[8,6],[5,3],[9,1],[4,7]]],
- ['2026-11-02','Bowlplay','17:30',[[6,7],[3,2],[9,8],[4,5],[10,1]]],
- ['2026-11-09','Le Prom','18:00',[[8,4],[5,10],[1,6],[7,3],[2,9]]],
- ['2026-11-16','Big Bowl','18:00',[[9,10],[7,8],[3,4],[1,2],[5,6]]],
- ['2026-11-23','Bowlplay','17:30',[[5,2],[6,3],[10,8],[4,9],[7,1]]],
- ['2026-11-30','Motawi','18:00',[[1,8],[7,5],[9,3],[10,6],[4,2]]],
- ['2026-12-07','BowlHouse','18:00',[[9,7],[8,2],[4,6],[5,1],[3,10]]],
- ['2027-01-04','Bowlplay','17:30',[[10,4],[3,1],[8,5],[2,7],[9,6]]],
- ['2027-01-11','Berolina','18:00',[[2,6],[9,5],[7,10],[3,8],[1,4]]],
- ['2027-01-18','Le Prom','18:00',[[3,5],[2,10],[1,9],[7,4],[6,8]]],
- ['2027-01-25','Schöneiche','18:00',[[8,9],[7,6],[5,4],[1,10],[2,3]]],
- ['2027-02-08','Hasenheide','17:30',[[6,1],[4,8],[3,7],[9,2],[10,5]]],
- ['2027-02-15','Bowlplay','17:30',[[4,3],[10,9],[2,1],[6,5],[8,7]]]
-];
-// Pl, Pl alt, Team-Nr, Sp, Gesamt, Bonus, Pkt, Pins, Schnitt, b.Spiel, b.Serie
-FALLBACK.tabelle = [
- [1,1,1,12,163,96,67,27679,'192,22',915,2515],
- [2,3,7,12,139,86,53,27133,'188,42',890,2538],
- [3,2,2,12,139,79,60,26848,'186,44',921,2630],
- [4,4,6,12,131,69,62,26407,'183,38',875,2470],
- [5,5,9,12,120,72,48,26606,'184,76',872,2475],
- [6,6,3,12,112,64,48,26103,'181,27',858,2442],
- [7,7,8,12,110,62,48,25932,'180,08',824,2386],
- [8,8,5,12,92,57,35,25923,'180,02',832,2346],
- [9,9,10,12,85,44,41,25681,'178,34',849,2354],
- [10,10,4,12,49,31,18,24638,'171,10',814,2283]
-];
-
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WD = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const MN = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const at = (d, t) => { const [y,m,dd] = d.split('-').map(Number); const [h,mi] = t.split(':').map(Number); return new Date(y, m-1, dd, h, mi); };
 const de = d => { const [y,m,dd] = d.split('-'); return dd + '.' + m + '.' + y; };
-function run(data) {
-const STAND = data.stand, TAB = data.tabelle, ERG = data.ergebnisse || {};
-const days = D.map((r, i) => {
-  const [d, hall, time, plan] = r;
-  const pairs = ERG[i+1] || plan;
-  const mine = pairs.find(p => p[0] === ME || p[1] === ME);
-  const opp = mine[0] === ME ? mine[1] : mine[0];
-  let res = null;
-  if (mine[2]) { const [a,b] = mine[2].split(':'); const [pa,pb] = mine[3].split(':'); res = mine[0] === ME ? [a+':'+b, pa+':'+pb, +a > +b] : [b+':'+a, pb+':'+pa, +b > +a]; }
-  return { no: i+1, d, hall, time, pairs, opp, res, start: at(d, time) };
-});
-const now = new Date();
-const nextIdx = days.findIndex(x => x.start.getTime() + 4*3600e3 > now.getTime());
-const maps = a => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a);
+const hall = k => H[k] || [k, ''];
+const maps = k => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(hall(k).filter(Boolean).join(', '));
 const pinSvg = '<svg viewBox="0 0 16 22" aria-hidden="true"><path d="M8 1c-2 0-2.6 2-1.8 4 .4 1 .2 1.7-.5 2.6C4.6 9 4.2 10.8 4.7 13c.5 2 1.6 8 3.3 8s2.8-6 3.3-8c.5-2.2.1-4-1-5.4-.7-.9-.9-1.6-.5-2.6C10.6 3 10 1 8 1z" fill="currentColor"/></svg>';
-
-// Hero
-if (nextIdx === -1) {
-  $('kick').textContent = 'Saison beendet';
-  $('match').textContent = 'Bis zur nächsten Saison';
-} else {
-  const n = days[nextIdx];
-  $('kick').textContent = 'Nächster Spieltag · ' + n.no + '. Spieltag';
-  $('match').innerHTML = esc(T[ME]) + '<span class="vs">gegen</span>' + esc(T[n.opp]);
-  $('fDate').textContent = de(n.d).slice(0, 6);
-  $('fDay').textContent = WD[n.start.getDay()] + ', ' + n.start.getFullYear();
-  $('fTime').innerHTML = n.time + ' <small>Uhr</small>';
-  $('fHall').textContent = n.hall;
-  const h = H[n.hall];
-  $('addr').innerHTML = '<strong>' + esc(h[0]) + '</strong><br>' + esc(h[1]);
-  $('route').href = maps(h[0] + ', ' + h[1]);
-  const ms = n.start - now;
-  const dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5);
-  $('count').innerHTML = ms > 0 ? 'Noch <b>' + dd + ' Tage ' + hh + ' Std.</b> bis zum ersten Wurf' : '<b>Läuft gerade</b> – gut Holz!';
-}
-
-// Tabelle
-$('tTitle').textContent = 'Tabelle nach dem ' + STAND.spieltag + '. Spieltag';
-const mine = TAB.find(r => r[2] === ME);
-$('tSub').textContent = T[ME] + ' steht auf Platz ' + mine[0] + ' · Stand ' + STAND.datum;
-const maxG = Math.max(...TAB.map(r => r[4]));
-$('tbody').innerHTML = TAB.map(r => {
-  const mv = r[1] - r[0];
-  const arrow = mv > 0 ? '<span class="up">▲' + mv + '</span>' : mv < 0 ? '<span class="dn">▼' + (-mv) + '</span>' : '';
-  return '<tr' + (r[2] === ME ? ' class="me"' : '') + '><td>' + r[0] + '</td><td>' + esc(T[r[2]]) + arrow + '</td>' +
-    '<td><span class="bar" style="width:' + Math.round(r[4] / maxG * 60) + 'px"></span>' + r[4] + '</td><td class="hide-s">' + r[5] + '</td><td class="hide-s">' + r[6] + '</td><td>' + r[7].toLocaleString('de-DE') + '</td><td>' + r[8] + '</td><td class="hide-s">' + r[9] + '</td><td class="hide-s">' + r[10] + '</td></tr>';
-}).join('');
-
-// Spieltage
-$('days').innerHTML = days.map((x, i) => {
-  const past = nextIdx === -1 || i < nextIdx;
-  const cls = i === nextIdx ? 'next' : past ? 'past' : '';
-  let right = '';
-  if (i === nextIdx) right = '<span class="tag">Als Nächstes</span>';
-  else if (x.res) right = '<span class="res' + (x.res[2] ? ' w' : '') + '">' + x.res[0] + '<br><small>' + x.res[1] + '</small></span>';
-  else if (past) right = '<span class="res">gespielt</span>';
-  const pairs = x.pairs.map(p => '<div' + (p[0] === ME || p[1] === ME ? ' class="me"' : '') + '>' + esc(T[p[0]]) + ' – ' + esc(T[p[1]]) + (p[2] ? ' · ' + p[2] + ' (' + p[3] + ')' : '') + '</div>').join('');
-  return '<details class="' + cls + '"' + (i === nextIdx ? ' open' : '') + '><summary>' +
-    '<span class="no">' + x.no + '</span>' +
-    '<span class="dt"><b>' + de(x.d) + '</b><span>' + WD[x.start.getDay()] + ', ' + x.time + ' Uhr</span></span>' +
-    '<span class="opp">gegen <b>' + esc(T[x.opp]) + '</b></span>' +
-    '<span class="hall"><b>' + esc(x.hall) + '</b><br><span>' + esc(H[x.hall][1].split(',')[0]) + '</span></span>' +
-    '<span>' + right + '</span></summary><div class="pairs">' + pairs + '</div></details>';
-}).join('');
-
-// Bahnen
-const used = [...new Set(D.map(r => r[1]))];
-$('halls').innerHTML = used.map(k => {
-  const cnt = D.filter(r => r[1] === k).length;
-  return '<div><b>' + esc(H[k][0]) + '</b><span>' + esc(H[k][1]) + '</span><em>' + cnt + (cnt === 1 ? ' Spieltag' : ' Spieltage') + '</em> · <a href="' + maps(H[k][0] + ', ' + H[k][1]) + '" target="_blank" rel="noopener">Karte</a></div>';
-}).join('');
-$('stand').textContent = 'Tabelle Stand ' + STAND.datum + ' · Spielplan Stand 26.08.2026';
-
-// Kalender
-const months = [];
-for (let y = 2026, m = 8; y < 2027 || m <= 1; m++) { if (m > 11) { m = 0; y++; } months.push([y, m]); if (y === 2027 && m === 1) break; }
-const byDate = Object.fromEntries(days.map(x => [x.d, x]));
-let mi = Math.max(0, months.findIndex(([y, m]) => { const t = days[nextIdx === -1 ? days.length-1 : nextIdx].start; return t.getFullYear() === y && t.getMonth() === m; }));
-let sel = nextIdx === -1 ? null : days[nextIdx].d;
 const pad = n => String(n).padStart(2, '0');
-const todayKey = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate());
-function info(k) {
-  const x = byDate[k];
-  if (!x) { $('info').innerHTML = 'Tippe auf einen grünen Tag, um die Details zu sehen.'; return; }
-  const h = H[x.hall];
-  $('info').innerHTML = '<b>' + x.no + '. Spieltag</b> · ' + WD[x.start.getDay()] + ', ' + de(x.d) + ', ' + x.time + ' Uhr<br>gegen <b>' + esc(T[x.opp]) + '</b><br>' + esc(h[0]) + ', ' + esc(h[1]) + ' · <a href="' + maps(h[0] + ', ' + h[1]) + '" target="_blank" rel="noopener">Route</a>' + (x.res ? '<br>Ergebnis: ' + x.res[0] + ' (' + x.res[1] + ')' : '');
-}
-function draw() {
-  const [y, m] = months[mi];
-  $('mon').textContent = MN[m] + ' ' + y;
-  $('prev').disabled = mi === 0; $('next').disabled = mi === months.length - 1;
-  const first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, len = new Date(y, m+1, 0).getDate();
-  let h = ['Mo','Di','Mi','Do','Fr','Sa','So'].map(w => '<div class="wd">' + w + '</div>').join('');
-  for (let i = 0; i < lead; i++) h += '<div class="c o"></div>';
-  for (let d = 1; d <= len; d++) {
-    const k = y + '-' + pad(m+1) + '-' + pad(d), x = byDate[k];
-    if (x) h += '<button type="button" class="c' + (nextIdx === -1 || x.no - 1 < nextIdx ? ' done' : '') + (k === sel ? ' sel' : '') + '" data-k="' + k + '" aria-label="' + d + '. ' + MN[m] + ', ' + x.no + '. Spieltag gegen ' + esc(T[x.opp]) + '">' + d + pinSvg + '</button>';
-    else h += '<div class="c' + (k === todayKey ? ' today' : '') + '">' + d + '</div>';
-  }
-  $('grid').innerHTML = h;
-  info(sel && sel.startsWith(y + '-' + pad(m+1)) ? sel : null);
-}
-$('grid').addEventListener('click', e => { const b = e.target.closest('button.c'); if (!b) return; sel = b.dataset.k; draw(); });
-$('prev').addEventListener('click', () => { if (mi > 0) { mi--; draw(); } });
-$('next').addEventListener('click', () => { if (mi < months.length - 1) { mi++; draw(); } });
-$('openCal').addEventListener('click', () => { draw(); $('cal').showModal(); });
-$('close').addEventListener('click', () => $('cal').close());
-$('cal').addEventListener('click', e => { if (e.target === $('cal')) $('cal').close(); });
-document.addEventListener('keydown', e => { if (!$('cal').open) return; if (e.key === 'ArrowLeft') $('prev').click(); if (e.key === 'ArrowRight') $('next').click(); });
 
-addEventListener('claude:export', e => e.detail.setRows('#days', days.map(x => ({ Spieltag: x.no, Datum: de(x.d), Uhrzeit: x.time, Bahn: x.hall, Adresse: H[x.hall][1], Gegner: T[x.opp], Ergebnis: x.res ? x.res[0] + ' (' + x.res[1] + ')' : '' }))));
+function show(data) {
+  const ME = data.team, ERG = data.ergebnisse || {};
+  // Alle Spieltage beider Phasen, fortlaufend nummeriert wie beim FVB
+  const days = [];
+  let no = 0;
+  data.phasen.forEach((p, pi) => p.tage.forEach(([d, hk, time, plan]) => {
+    no++;
+    const T = n => p.teams[String(n)] || ('Mannschaft ' + n);
+    let pairs = plan.map(([a, b]) => [T(a), T(b)]);
+    const mine = pairs.find(x => x[0] === ME || x[1] === ME);
+    if (!mine) return;
+    const opp = mine[0] === ME ? mine[1] : mine[0];
+    let res = null;
+    if (ERG[d]) {
+      pairs = ERG[d];
+      const m = pairs.find(r => r[0] === ME || r[1] === ME);
+      if (m) {
+        const [a, b] = m[2].split(':'), [pa, pb] = m[3].split(':');
+        res = m[0] === ME ? [a+':'+b, pa+':'+pb, +a > +b] : [b+':'+a, pb+':'+pa, +b > +a];
+      }
+    }
+    days.push({ no, pi, liga: p.liga, titel: p.titel, d, hk, time, pairs, opp, res, start: at(d, time) });
+  }));
+  const now = new Date();
+  const nextIdx = days.findIndex(x => x.start.getTime() + 4*3600e3 > now.getTime());
+  const cur = data.phasen[nextIdx === -1 ? data.phasen.length - 1 : days[nextIdx].pi];
+  $('teamLiga').textContent = ME + ' · ' + cur.liga;
+  $('calSub').textContent = 'Alle ' + days.length + ' Spieltage';
+
+  // Nächster Spieltag
+  if (nextIdx === -1) {
+    $('kick').textContent = 'Saison beendet';
+    $('match').textContent = 'Bis zur nächsten Saison';
+  } else {
+    const n = days[nextIdx], h = hall(n.hk);
+    $('kick').textContent = 'Nächster Spieltag · ' + n.no + '. Spieltag · ' + n.liga;
+    $('match').innerHTML = esc(ME) + '<span class="vs">gegen</span>' + esc(n.opp);
+    $('fDate').textContent = de(n.d).slice(0, 6);
+    $('fDay').textContent = WD[n.start.getDay()] + ', ' + n.start.getFullYear();
+    $('fTime').innerHTML = esc(n.time) + ' <small>Uhr</small>';
+    $('fHall').textContent = n.hk;
+    $('addr').innerHTML = '<strong>' + esc(h[0]) + '</strong>' + (h[1] ? '<br>' + esc(h[1]) : '');
+    $('route').href = maps(n.hk);
+    const ms = n.start - now, dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5);
+    $('count').innerHTML = ms > 0 ? 'Noch <b>' + dd + ' Tage ' + hh + ' Std.</b> bis zum ersten Wurf' : '<b>Läuft gerade</b> – gut Holz!';
+  }
+
+  // Tabelle: die jüngste Phase, für die es schon eine gibt
+  const tp = [...data.phasen].reverse().find(p => p.tabelle);
+  const last = data.phasen[data.phasen.length - 1];
+  if (tp) {
+    $('tTitle').textContent = 'Tabelle ' + tp.liga + ' nach dem ' + tp.stand.spieltag + '. Spieltag';
+    const mine = tp.tabelle.find(r => r[2] === ME);
+    $('tSub').textContent = (mine ? ME + ' steht auf Platz ' + mine[0] + ' · ' : '') + 'Stand ' + tp.stand.datum;
+    const maxG = Math.max(...tp.tabelle.map(r => r[4]));
+    $('tbody').innerHTML = tp.tabelle.map(r => {
+      const mv = r[1] - r[0];
+      const arrow = mv > 0 ? '<span class="up">▲' + mv + '</span>' : mv < 0 ? '<span class="dn">▼' + (-mv) + '</span>' : '';
+      return '<tr' + (r[2] === ME ? ' class="me"' : '') + '><td>' + r[0] + '</td><td>' + esc(r[2]) + arrow + '</td>' +
+        '<td><span class="bar" style="width:' + Math.round(r[4] / maxG * 60) + 'px"></span>' + r[4] + '</td><td class="hide-s">' + r[5] + '</td><td class="hide-s">' + r[6] + '</td><td>' + Number(r[7]).toLocaleString('de-DE') + '</td><td>' + esc(r[8]) + '</td><td class="hide-s">' + r[9] + '</td><td class="hide-s">' + r[10] + '</td></tr>';
+    }).join('');
+    $('stand').textContent = 'Tabelle Stand ' + tp.stand.datum;
+  }
+  let hint = '';
+  if (data.phasen.length === 1 && data.hinweis) hint = 'Nach der Hinrunde: ' + data.hinweis + '. Die Seite wechselt dann automatisch.';
+  else if (tp && tp !== last) hint = 'Hinrunde beendet. ' + ME + ' spielt jetzt in der ' + last.liga + ' (' + last.titel + '). Deren Tabelle erscheint nach dem ersten Spieltag.';
+  $('hinweis').textContent = hint;
+
+  // Alle Spieltage, nach Runde gruppiert
+  let html = '', pi = -1;
+  days.forEach((x, i) => {
+    if (x.pi !== pi) { pi = x.pi; html += '<h3 class="ph">' + esc(x.liga) + ' · ' + esc(x.titel) + '</h3>'; }
+    const past = nextIdx === -1 || i < nextIdx;
+    const cls = i === nextIdx ? 'next' : past ? 'past' : '';
+    let right = '';
+    if (i === nextIdx) right = '<span class="tag">Als Nächstes</span>';
+    else if (x.res) right = '<span class="res' + (x.res[2] ? ' w' : '') + '">' + x.res[0] + '<br><small>' + x.res[1] + '</small></span>';
+    else if (past) right = '<span class="res">gespielt</span>';
+    const pairs = x.pairs.map(p => '<div' + (p[0] === ME || p[1] === ME ? ' class="me"' : '') + '>' + esc(p[0]) + ' – ' + esc(p[1]) + (p[2] ? ' · ' + esc(p[2]) + ' (' + esc(p[3]) + ')' : '') + '</div>').join('');
+    const h = hall(x.hk);
+    html += '<details class="' + cls + '"' + (i === nextIdx ? ' open' : '') + '><summary>' +
+      '<span class="no">' + x.no + '</span>' +
+      '<span class="dt"><b>' + de(x.d) + '</b><span>' + WD[x.start.getDay()] + ', ' + esc(x.time) + ' Uhr</span></span>' +
+      '<span class="opp">gegen <b>' + esc(x.opp) + '</b></span>' +
+      '<span class="hall"><b>' + esc(x.hk) + '</b><br><span>' + esc((h[1] || '').split(',')[0]) + '</span></span>' +
+      '<span>' + right + '</span></summary><div class="pairs">' + pairs + '</div></details>';
+  });
+  $('days').innerHTML = html;
+
+  // Bahnen
+  const used = [...new Set(days.map(x => x.hk))];
+  $('halls').innerHTML = used.map(k => {
+    const cnt = days.filter(x => x.hk === k).length, h = hall(k);
+    return '<div><b>' + esc(h[0]) + '</b><span>' + esc(h[1] || 'Adresse folgt') + '</span><em>' + cnt + (cnt === 1 ? ' Spieltag' : ' Spieltage') + '</em> · <a href="' + maps(k) + '" target="_blank" rel="noopener">Karte</a></div>';
+  }).join('');
+
+  // Kalender
+  const months = [];
+  if (days.length) {
+    let y = days[0].start.getFullYear(), m = days[0].start.getMonth();
+    const ly = days[days.length-1].start.getFullYear(), lm = days[days.length-1].start.getMonth();
+    while (y < ly || (y === ly && m <= lm)) { months.push([y, m]); if (++m > 11) { m = 0; y++; } }
+  }
+  const byDate = Object.fromEntries(days.map(x => [x.d, x]));
+  const ref = days[nextIdx === -1 ? days.length - 1 : nextIdx];
+  let mi = Math.max(0, months.findIndex(([y, m]) => ref && ref.start.getFullYear() === y && ref.start.getMonth() === m));
+  let sel = nextIdx === -1 ? null : days[nextIdx].d;
+  const todayKey = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate());
+  function info(k) {
+    const x = byDate[k];
+    if (!x) { $('info').textContent = 'Tippe auf einen markierten Tag, um die Details zu sehen.'; return; }
+    const h = hall(x.hk);
+    $('info').innerHTML = '<b>' + x.no + '. Spieltag</b> · ' + esc(x.liga) + '<br>' + WD[x.start.getDay()] + ', ' + de(x.d) + ', ' + esc(x.time) + ' Uhr · gegen <b>' + esc(x.opp) + '</b><br>' + esc(h[0]) + (h[1] ? ', ' + esc(h[1]) : '') + ' · <a href="' + maps(x.hk) + '" target="_blank" rel="noopener">Route</a>' + (x.res ? '<br>Ergebnis: ' + x.res[0] + ' (' + x.res[1] + ')' : '');
+  }
+  function draw() {
+    if (!months.length) return;
+    const [y, m] = months[mi];
+    $('mon').textContent = MN[m] + ' ' + y;
+    $('prev').disabled = mi === 0; $('next').disabled = mi === months.length - 1;
+    const lead = (new Date(y, m, 1).getDay() + 6) % 7, len = new Date(y, m+1, 0).getDate();
+    let h = ['Mo','Di','Mi','Do','Fr','Sa','So'].map(w => '<div class="wd">' + w + '</div>').join('');
+    for (let i = 0; i < lead; i++) h += '<div class="c o"></div>';
+    for (let d = 1; d <= len; d++) {
+      const k = y + '-' + pad(m+1) + '-' + pad(d), x = byDate[k];
+      if (x) h += '<button type="button" class="c' + (nextIdx === -1 || days.indexOf(x) < nextIdx ? ' done' : '') + (k === sel ? ' sel' : '') + '" data-k="' + k + '" aria-label="' + d + '. ' + MN[m] + ', ' + x.no + '. Spieltag gegen ' + esc(x.opp) + '">' + d + pinSvg + '</button>';
+      else h += '<div class="c' + (k === todayKey ? ' today' : '') + '">' + d + '</div>';
+    }
+    $('grid').innerHTML = h;
+    info(sel && sel.startsWith(y + '-' + pad(m+1)) ? sel : null);
+  }
+  $('grid').addEventListener('click', e => { const b = e.target.closest('button.c'); if (!b) return; sel = b.dataset.k; draw(); });
+  $('prev').addEventListener('click', () => { if (mi > 0) { mi--; draw(); } });
+  $('next').addEventListener('click', () => { if (mi < months.length - 1) { mi++; draw(); } });
+  $('openCal').addEventListener('click', () => { draw(); $('cal').showModal(); });
+  $('close').addEventListener('click', () => $('cal').close());
+  $('cal').addEventListener('click', e => { if (e.target === $('cal')) $('cal').close(); });
+  document.addEventListener('keydown', e => { if (!$('cal').open) return; if (e.key === 'ArrowLeft') $('prev').click(); if (e.key === 'ArrowRight') $('next').click(); });
+
+  addEventListener('claude:export', e => e.detail.setRows('#days', days.map(x => ({ Spieltag: x.no, Liga: x.liga, Datum: de(x.d), Uhrzeit: x.time, Bahn: x.hk, Adresse: hall(x.hk)[1], Gegner: x.opp, Ergebnis: x.res ? x.res[0] + ' (' + x.res[1] + ')' : '' }))));
 }
-fetch('data.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
-  .then(d => run(d && d.tabelle && d.tabelle.length ? d : FALLBACK));
+
+fetch('data.json', { cache: 'no-store' })
+  .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
+  .then(show)
+  .catch(err => { $('kick').textContent = 'Die Daten konnten gerade nicht geladen werden. Bitte später neu laden.'; console.error(err); });
 }
 </script>
 </body>
