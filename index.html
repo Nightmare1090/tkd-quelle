@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TKD Quelle Bowling</title>
-<meta name="claude:search" content="Bowling-Teamseite für TKD Quelle (2) in der Oberliga B der Berliner Bowlingliga. Zeigt den nächsten Spieltag mit Bahn, Adresse und Uhrzeit, die aktuelle Tabelle und alle 18 Spieltage der Saison 2026/27. Dunkles Neon-Grün-Design im Gaming-Stil mit eigenem Kalender-Button, der einen Monatskalender aller Spieltage öffnet.">
+<meta name="claude:search" content="Bowling-Teamseite für TKD Quelle (2) in der Oberliga B der Berliner Bowlingliga. Zeigt den nächsten Spieltag mit Bahn, Adresse und Uhrzeit, die aktuelle Tabelle und alle 18 Spieltage der Saison 2026/27. Dunkles Design in Blau und Gelb im Gaming-Stil mit eigenem Kalender-Button, der einen Monatskalender aller Spieltage öffnet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,800;1,800;1,900&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#05070b;--panel:#0d1218;--panel2:#121a22;--line:#1f2c25;--ink:#eef6ea;--muted:#9fb0a4;--g:#8aff56;--g2:#31db3f;--g3:#13a82f;--steel:#2a3340}
+:root{color-scheme:dark;--bg:#05070d;--panel:#0c1220;--panel2:#111a2c;--line:#1c2840;--ink:#eef3ff;--muted:#9eabc6;--g:#ffd23f;--g2:#2f7bff;--g3:#1d4fc4;--steel:#2a3650}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Exo 2",system-ui,sans-serif;overflow-x:clip}
@@ -22,14 +22,14 @@ h2{font-size:clamp(28px,4.5vw,42px)}
 /* Kopfzeile */
 header{position:sticky;top:0;z-index:5;background:rgba(5,7,11,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 header .in{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
-.mark{font:italic 900 26px/1 "Exo 2",Impact,sans-serif;color:var(--g);text-decoration:none;letter-spacing:-.5px;text-shadow:0 0 14px rgba(138,255,86,.45)}
+.mark{font:italic 900 26px/1 "Exo 2",Impact,sans-serif;color:var(--g);text-decoration:none;letter-spacing:-.5px;text-shadow:0 0 14px rgba(47,123,255,.6)}
 .team{color:var(--muted);font-weight:600}
 nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:600}
 nav a:hover,nav a:focus-visible{background:var(--panel2);color:var(--g);outline:none}
 
 /* Hero: nächster Spieltag */
-.hero{background:radial-gradient(120% 90% at 70% 10%,#162a1b 0%,#0a0f12 45%,var(--bg) 80%);border-bottom:1px solid var(--line)}
+.hero{background:radial-gradient(120% 90% at 70% 10%,#13254d 0%,#0a1020 45%,var(--bg) 80%);border-bottom:1px solid var(--line)}
 .hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
 .kick{color:var(--g);font-weight:800;font-size:17px}
 .hero h1{font-size:clamp(36px,6vw,58px);margin:8px 0 6px}
@@ -48,8 +48,8 @@ nav a:hover,nav a:focus-visible{background:var(--panel2);color:var(--g);outline:
 .route:hover,.route:focus-visible{border-color:var(--g);color:var(--g);outline:none}
 
 /* Eigener Kalender-Button */
-.calbtn{position:relative;display:inline-flex;align-items:center;gap:14px;min-height:64px;padding:8px 26px 8px 12px;border:0;cursor:pointer;color:#06140a;font:italic 900 22px/1 "Exo 2",sans-serif;background:linear-gradient(180deg,#d7ffc4 0%,#8aff56 38%,#31db3f 70%,#13a82f 100%);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);filter:drop-shadow(0 0 14px rgba(138,255,86,.55));transition:transform .15s}
-.calbtn small{display:block;font:600 13px/1.2 "Exo 2",sans-serif;font-style:normal;color:#0b3314;margin-top:4px}
+.calbtn{position:relative;display:inline-flex;align-items:center;gap:14px;min-height:64px;padding:8px 26px 8px 12px;border:0;cursor:pointer;color:#fff;font:italic 900 22px/1 "Exo 2",sans-serif;background:linear-gradient(180deg,#9cc3ff 0%,#4d8dff 35%,#2563eb 70%,#1a3fa8 100%);box-shadow:inset 0 -4px 0 #ffd23f;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);filter:drop-shadow(0 0 14px rgba(47,123,255,.55));transition:transform .15s}
+.calbtn small{display:block;font:600 13px/1.2 "Exo 2",sans-serif;font-style:normal;color:#ffe58a;margin-top:4px}
 .calbtn svg{width:46px;height:46px;flex:none}
 .calbtn:hover{transform:translateY(-2px) skewX(-4deg)}
 .calbtn:focus-visible{outline:3px solid #fff;outline-offset:4px}
@@ -64,7 +64,7 @@ th{color:var(--muted);font-weight:600;font-size:14px;text-align:right;padding:10
 td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:nth-child(2),td:nth-child(2){text-align:left}
 td:first-child{font:italic 900 20px/1 "Exo 2",sans-serif;color:var(--muted)}
-tr.me td{background:linear-gradient(90deg,rgba(138,255,86,.16),rgba(138,255,86,.03));color:var(--ink)}
+tr.me td{background:linear-gradient(90deg,rgba(255,210,63,.15),rgba(255,210,63,.03));color:var(--ink)}
 tr.me td:first-child,tr.me td:nth-child(2){color:var(--g);font-weight:800}
 .up{color:var(--g);font-size:13px;margin-left:6px}
 .dn{color:#ff7a6b;font-size:13px;margin-left:6px}
@@ -75,7 +75,7 @@ tr.me .bar{background:var(--g)}
 /* Spieltage */
 .days{display:grid;gap:8px}
 details{background:var(--panel);border:1px solid var(--line);border-radius:6px}
-details.next{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 0 24px rgba(138,255,86,.18)}
+details.next{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 0 24px rgba(255,210,63,.18)}
 details.past{opacity:.72}
 summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:3.2em minmax(0,7.5em) minmax(0,1fr) minmax(0,9em) auto;gap:12px;align-items:center;padding:12px 16px;min-height:56px}
 summary::-webkit-details-marker{display:none}
@@ -87,7 +87,7 @@ summary:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 .opp b{font-weight:800}
 .res{font-weight:800;text-align:right}
 .res.w{color:var(--g)}
-.tag{display:inline-block;font-size:13px;font-weight:800;color:#06140a;background:var(--g);padding:2px 8px;border-radius:3px}
+.tag{display:inline-block;font-size:13px;font-weight:800;color:#0b1a3a;background:var(--g);padding:2px 8px;border-radius:3px}
 .pairs{padding:4px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px 18px;color:var(--muted);font-size:15px}
 .pairs div.me{color:var(--g);font-weight:800}
 @media(max-width:700px){summary{grid-template-columns:2.4em minmax(0,1fr) auto}.hall{grid-column:2/4}.opp{grid-column:2/4}.res{grid-row:1;grid-column:3}}
@@ -104,7 +104,7 @@ footer .in{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 /* Kalender-Overlay */
 dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(760px,calc(100vw - 24px));width:100%}
 dialog::backdrop{background:rgba(2,4,6,.82)}
-.cal{background:var(--panel);border:2px solid var(--g);clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px);padding:clamp(16px,3vw,28px);box-shadow:inset 0 0 60px rgba(138,255,86,.06)}
+.cal{background:var(--panel);border:2px solid var(--g2);clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px);padding:clamp(16px,3vw,28px);box-shadow:inset 0 0 60px rgba(47,123,255,.08)}
 .calhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .calhead h3{font-size:clamp(24px,4vw,34px);flex:1;text-align:center}
 .nb{width:48px;height:48px;border:2px solid var(--steel);background:var(--panel2);color:var(--ink);font:900 22px/1 "Exo 2",sans-serif;cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
@@ -116,8 +116,8 @@ dialog::backdrop{background:rgba(2,4,6,.82)}
 .c{aspect-ratio:1/.9;background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;color:var(--muted);border:1px solid transparent;font-size:15px}
 .c.o{visibility:hidden}
 .c.today{border-color:var(--steel);color:var(--ink)}
-button.c{cursor:pointer;color:#06140a;background:linear-gradient(180deg,#b6ff76,#31db3f);font-weight:900;border:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);font-family:inherit;font-size:15px}
-button.c.done{background:#1d3a22;color:#9fd99a}
+button.c{cursor:pointer;color:#fff;background:linear-gradient(180deg,#6fa4ff,#2563eb);font-weight:900;border:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);font-family:inherit;font-size:15px}
+button.c.done{background:#16264a;color:#8fb0e8}
 button.c.sel{outline:3px solid #fff;outline-offset:-3px}
 button.c svg{width:16px;height:22px;margin-top:2px}
 button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
@@ -150,12 +150,12 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
     <div class="acts">
       <button class="calbtn" id="openCal" type="button" aria-haspopup="dialog">
         <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M6 10 L10 6 H42 V38 L38 42 H6 Z" fill="#06140a"/>
-          <path d="M6 16 H42" stroke="#8aff56" stroke-width="3"/>
-          <path d="M14 3 V11 M34 3 V11" stroke="#06140a" stroke-width="4" stroke-linecap="round"/>
-          <g fill="#2e6b33"><rect x="10" y="21" width="6" height="5"/><rect x="21" y="21" width="6" height="5"/><rect x="10" y="30" width="6" height="5"/><rect x="21" y="30" width="6" height="5"/></g>
+          <path d="M6 10 L10 6 H42 V38 L38 42 H6 Z" fill="#071433"/>
+          <path d="M6 16 H42" stroke="#ffd23f" stroke-width="3"/>
+          <path d="M14 3 V11 M34 3 V11" stroke="#071433" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#3a5fb8"><rect x="10" y="21" width="6" height="5"/><rect x="21" y="21" width="6" height="5"/><rect x="10" y="30" width="6" height="5"/><rect x="21" y="30" width="6" height="5"/></g>
           <path d="M35 19c-2.2 0-2.8 2.4-2 4.6.4 1.1.2 1.9-.6 3-1.2 1.6-1.6 3.6-1 6 .5 2 1.8 3.4 3.6 3.4s3.1-1.4 3.6-3.4c.6-2.4.2-4.4-1-6-.8-1.1-1-1.9-.6-3 .8-2.2.2-4.6-2-4.6z" fill="#eef6ea"/>
-          <path d="M32.8 26.5h4.4" stroke="#31db3f" stroke-width="1.6"/>
+          <path d="M32.8 26.5h4.4" stroke="#2f7bff" stroke-width="1.6"/>
         </svg>
         <span>Kalender<small>Alle 18 Spieltage</small></span>
       </button>
@@ -165,27 +165,27 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
   <div class="lanebox">
     <svg class="lane" viewBox="0 0 520 440" role="img" aria-label="Neon-Bowlingbahn mit Pins und Kugel">
       <defs>
-        <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a1e"/><stop offset="1" stop-color="#3b2c1c"/></linearGradient>
-        <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8aff56" stop-opacity=".1"/><stop offset="1" stop-color="#8aff56"/></linearGradient>
-        <radialGradient id="ball" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#b6ff76"/><stop offset=".45" stop-color="#13a82f"/><stop offset="1" stop-color="#05230c"/></radialGradient>
+        <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18213a"/><stop offset="1" stop-color="#3b2c1c"/></linearGradient>
+        <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7bff" stop-opacity=".1"/><stop offset="1" stop-color="#4d8dff"/></linearGradient>
+        <radialGradient id="ball" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#9cc3ff"/><stop offset=".45" stop-color="#2563eb"/><stop offset="1" stop-color="#06123a"/></radialGradient>
         <linearGradient id="pin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c4bd"/></linearGradient>
-        <radialGradient id="halo" cx="50%" cy="20%" r="60%"><stop offset="0" stop-color="#8aff56" stop-opacity=".35"/><stop offset="1" stop-color="#8aff56" stop-opacity="0"/></radialGradient>
+        
       </defs>
       <!-- Hintergrund: Nachbarbahnen -->
-      <path d="M40 440 L196 92 L216 92 L120 440 Z" fill="#0f1714"/>
-      <path d="M480 440 L324 92 L304 92 L400 440 Z" fill="#0f1714"/>
+      <path d="M40 440 L196 92 L216 92 L120 440 Z" fill="#0e1424"/>
+      <path d="M480 440 L324 92 L304 92 L400 440 Z" fill="#0e1424"/>
       <!-- Bahn -->
       <path d="M120 440 L216 92 L304 92 L400 440 Z" fill="url(#lg)"/>
       <path d="M120 440 L216 92" stroke="url(#gl)" stroke-width="4"/>
       <path d="M400 440 L304 92" stroke="url(#gl)" stroke-width="4"/>
-      <g stroke="#8aff56" stroke-opacity=".25" stroke-width="1.5"><path d="M180 440 L238 92"/><path d="M260 440 L260 92"/><path d="M340 440 L282 92"/></g>
+      <g stroke="#4d8dff" stroke-opacity=".3" stroke-width="1.5"><path d="M180 440 L238 92"/><path d="M260 440 L260 92"/><path d="M340 440 L282 92"/></g>
       <!-- Pfeile -->
-      <g fill="#8aff56" opacity=".8"><path d="M222 300 l7 -16 l7 16 z"/><path d="M253 300 l7 -16 l7 16 z"/><path d="M284 300 l7 -16 l7 16 z"/></g>
+      <g fill="#ffd23f" opacity=".9"><path d="M222 300 l7 -16 l7 16 z"/><path d="M253 300 l7 -16 l7 16 z"/><path d="M284 300 l7 -16 l7 16 z"/></g>
       <!-- Pin-Deck -->
-      <rect x="196" y="64" width="128" height="30" fill="#0a0f0c"/>
-      <path d="M196 64 H324" stroke="#8aff56" stroke-width="3"/>
+      <rect x="196" y="64" width="128" height="30" fill="#0a0e1a"/>
+      <path d="M196 64 H324" stroke="#ffd23f" stroke-width="3"/>
       <g id="pins">
-        <g transform="translate(260 112)"><ellipse cx="0" cy="22" rx="10" ry="3" fill="#000" opacity=".4"/><path d="M0 -20c-4 0-5 4-3.6 8 .7 2 .4 3.4-1 5.3C-7 -4-7.7 0-6.6 5-5.8 9-3.3 22 0 22S5.8 9 6.6 5C7.7 0 7 -4 4.6 -6.7 3.2 -8.6 2.9 -10 3.6 -12 5 -16 4 -20 0 -20z" fill="url(#pin)"/><path d="M-4 -8h8" stroke="#31db3f" stroke-width="2"/></g>
+        <g transform="translate(260 112)"><ellipse cx="0" cy="22" rx="10" ry="3" fill="#000" opacity=".4"/><path d="M0 -20c-4 0-5 4-3.6 8 .7 2 .4 3.4-1 5.3C-7 -4-7.7 0-6.6 5-5.8 9-3.3 22 0 22S5.8 9 6.6 5C7.7 0 7 -4 4.6 -6.7 3.2 -8.6 2.9 -10 3.6 -12 5 -16 4 -20 0 -20z" fill="url(#pin)"/><path d="M-4 -8h8" stroke="#2f7bff" stroke-width="2"/></g>
       </g>
       <use href="#pins" x="-14" y="-10"/><use href="#pins" x="14" y="-10"/>
       <use href="#pins" x="-28" y="-20"/><use href="#pins" x="0" y="-20"/><use href="#pins" x="28" y="-20"/>
@@ -193,10 +193,10 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
       <!-- Kugel -->
       <ellipse cx="262" cy="414" rx="56" ry="10" fill="#000" opacity=".55"/>
       <circle cx="262" cy="362" r="52" fill="url(#ball)"/>
-      <circle cx="262" cy="362" r="52" fill="none" stroke="#8aff56" stroke-width="2" opacity=".7"/>
-      <g fill="#03140a"><circle cx="248" cy="342" r="6"/><circle cx="268" cy="338" r="6"/><circle cx="260" cy="360" r="7"/></g>
-      <path d="M224 336 a44 44 0 0 1 30 -22" stroke="#eaffdc" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
-      <text x="262" y="52" text-anchor="middle" font-family="Exo 2,Impact,sans-serif" font-style="italic" font-weight="900" font-size="34" fill="#8aff56">R3sG</text>
+      <circle cx="262" cy="362" r="52" fill="none" stroke="#ffd23f" stroke-width="2" opacity=".8"/>
+      <g fill="#020818"><circle cx="248" cy="342" r="6"/><circle cx="268" cy="338" r="6"/><circle cx="260" cy="360" r="7"/></g>
+      <path d="M224 336 a44 44 0 0 1 30 -22" stroke="#e6efff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+      <text x="262" y="52" text-anchor="middle" font-family="Exo 2,Impact,sans-serif" font-style="italic" font-weight="900" font-size="34" fill="#ffd23f">R3sG</text>
     </svg>
   </div>
 </div></section>
