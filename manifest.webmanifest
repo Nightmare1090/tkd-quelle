@@ -1,0 +1,16 @@
+{
+  "name": "TKD Quelle Bowling",
+  "short_name": "TKD Quelle",
+  "description": "Nächster Spieltag, Tabelle, Statistik und Live-Stream von TKD Quelle (2)",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

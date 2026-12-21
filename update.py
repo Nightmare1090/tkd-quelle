@@ -195,7 +195,10 @@ def sammeln() -> dict:
         if t and t["schnitt"]:
             spieler = {"liga": p["liga"], "datum": t["datum"], "spieltag": t["spieltag"],
                        "anzahl": len(t["schnitt"]),
-                       "liste": [[r[0], r[1]] + r[3:] for r in t["schnitt"] if r[2] == TEAM]}
+                       "liste": [[r[0], r[1]] + r[3:] for r in t["schnitt"] if r[2] == TEAM],
+                       # alle Spieler der Liga (für Gegner-Check und Ligaschnitt):
+                       # [Pl., Name, Mannschaft, Sp., Pins, Ø, b.Spiel, b.Serie, Sp. am Spieltag, Pins am Spieltag]
+                       "alle": t["schnitt"]}
             break
     return {"phasen": out, "hinweis": " · ".join(hinweis), "spieler": spieler}
 
@@ -209,6 +212,48 @@ def daten_aktuell(alt: dict, heute: date) -> bool:
     if not kuenftig:
         return False  # nächste Phase noch unbekannt -> nachsehen
     return not vorbei or vorbei[-1] in alt.get("ergebnisse", {})
+
+
+def neue_rekorde(alt: dict, sp: dict | None, phasen: list) -> list:
+    """Neue Saisonbestwerte (Spiel/Serie) von Spielern und Team am jüngsten Spieltag.
+
+    Eintrag: [ISO-Datum, Name, "Spiel" | "Serie", Wert, vorher oder None]
+    """
+    rekorde = [list(r) for r in alt.get("rekorde", [])]
+    if not sp:
+        return rekorde
+    a_sp = alt.get("spieler") or {}
+    neu_tag = a_sp.get("datum") != sp["datum"]
+    gleiche_liga = a_sp.get("liga") == sp["liga"]
+    if not neu_tag:
+        return rekorde
+    tag = iso(sp["datum"])
+    vorher = {r[1]: r for r in a_sp.get("liste", [])} if gleiche_liga else {}
+    funde = []
+    # liste: [Pl., Name, Sp., Pins, Ø, b.Spiel, b.Serie, Sp. am Spieltag, Pins am Spieltag]
+    for r in sp["liste"]:
+        if r[7] == 0:
+            continue
+        p = vorher.get(r[1])
+        if p and r[5] > p[5]:
+            funde.append([tag, r[1], "Spiel", r[5], p[5]])
+        if (p and r[6] > p[6]) or (not p and r[7] == 3 and r[8] == r[6] and a_sp):
+            funde.append([tag, r[1], "Serie", r[6], p[6] if p else None])
+    # Team-Bestwerte aus der Tabelle
+    alt_tab = next((p.get("tabelle") for p in alt.get("phasen", []) if p.get("liga") == sp["liga"]), None)
+    neu_tab = next((p.get("tabelle") for p in phasen if p.get("liga") == sp["liga"]), None)
+    if alt_tab and neu_tab:
+        a = next((r for r in alt_tab if r[2] == TEAM), None)
+        n = next((r for r in neu_tab if r[2] == TEAM), None)
+        if a and n:
+            if n[9] > a[9]:
+                funde.append([tag, TEAM, "Spiel", n[9], a[9]])
+            if n[10] > a[10]:
+                funde.append([tag, TEAM, "Serie", n[10], a[10]])
+    for f in funde:
+        if f[:3] not in [r[:3] for r in rekorde]:
+            rekorde.append(f)
+    return rekorde
 
 
 def main() -> None:
@@ -237,9 +282,10 @@ def main() -> None:
         tag = {r[1]: [r[7], r[8]] for r in sp["liste"] if r[7] > 0}
         if tag:
             serien[iso(sp["datum"])] = tag
+    rekorde = neue_rekorde(alt, sp, neu["phasen"])
     daten = {"team": TEAM, "hinweis": neu["hinweis"], "phasen": neu["phasen"],
              "ergebnisse": dict(sorted(ergebnisse.items())),
-             "spieler": sp, "serien": dict(sorted(serien.items()))}
+             "spieler": sp, "serien": dict(sorted(serien.items())), "rekorde": rekorde}
     if daten == alt:
         print("Keine Änderung")
         return
