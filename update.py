@@ -1,14 +1,19 @@
 """Holt die aktuelle Tabelle der Oberliga B von fvb-berlin.de und schreibt data.json.
 
-Läuft automatisch per GitHub Action. Ergebnisse früherer Spieltage bleiben in
-data.json erhalten, neue kommen dazu.
+Läuft automatisch per GitHub Action: dienstags ab 4 Uhr (Berlin) stündlich, bis die
+Daten des letzten Spieltags da sind; danach ruft es nichts mehr ab. Ergebnisse
+früherer Spieltage bleiben in data.json erhalten, neue kommen dazu.
+Mit FORCE=true (manueller Start) wird immer abgerufen.
 """
 import io
 import json
+import os
 import re
 import sys
 import unicodedata
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pdfplumber
 import requests
@@ -32,6 +37,25 @@ TEAMS = {
     9: "Team Iratus",
     10: "Team Bowling World (3)",
 }
+
+
+# Spieltage der Saison 2026/27 (aus dem Spielplan)
+SPIELTAGE = [
+    "2026-09-07", "2026-09-14", "2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12",
+    "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07",
+    "2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-08", "2027-02-15",
+]
+BERLIN = ZoneInfo("Europe/Berlin")
+FRUEHESTE_STUNDE = 4  # vorher nicht versuchen
+
+
+def letzter_spieltag(heute: date) -> str | None:
+    """Datum (TT.MM.JJJJ) des letzten Spieltags vor heute, oder None vor Saisonbeginn."""
+    vorbei = [d for d in SPIELTAGE if date.fromisoformat(d) < heute]
+    if not vorbei:
+        return None
+    j, m, t = vorbei[-1].split("-")
+    return f"{t}.{m}.{j}"
 
 
 def norm(s: str) -> str:
@@ -88,8 +112,20 @@ def lesen(url: str) -> dict:
 
 
 def main() -> None:
-    neu = lesen(tabelle_url())
     alt = json.loads(DATEI.read_text("utf-8")) if DATEI.exists() else {}
+    jetzt = datetime.now(BERLIN)
+    erwartet = letzter_spieltag(jetzt.date())
+    if os.environ.get("FORCE") != "true":
+        if jetzt.hour < FRUEHESTE_STUNDE:
+            print(f"Noch vor {FRUEHESTE_STUNDE} Uhr in Berlin, kein Versuch")
+            return
+        if erwartet is None or alt.get("stand", {}).get("datum") == erwartet:
+            print(f"Schon aktuell (letzter Spieltag {erwartet}), kein Abruf nötig")
+            return
+
+    neu = lesen(tabelle_url())
+    if erwartet and neu["datum"] != erwartet:
+        print(f"FVB hat den Spieltag vom {erwartet} noch nicht hochgeladen (PDF-Stand {neu['datum']})")
     ergebnisse = alt.get("ergebnisse", {})
     ergebnisse[str(neu["spieltag"])] = neu["ergebnisse"]
     daten = {
