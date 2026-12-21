@@ -32,7 +32,8 @@ nav a:hover,nav a:focus-visible{background:var(--panel2);color:var(--g);outline:
 .hero{background:radial-gradient(120% 90% at 70% 10%,#13254d 0%,#0a1020 45%,var(--bg) 80%);border-bottom:1px solid var(--line)}
 .hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
 .kick{color:var(--g);font-weight:800;font-size:17px}
-.hero h1{font-size:clamp(36px,6vw,58px);margin:8px 0 6px}
+.hero h1{font-size:clamp(32px,5vw,52px);margin:8px 0 6px}
+.nw{white-space:nowrap}
 .vs{color:var(--muted);font-weight:800;font-style:italic;font-size:.55em;display:block;margin:6px 0}
 .facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.45fr);gap:2px;margin:22px 0;background:var(--line);border:1px solid var(--line);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
 .facts div{background:var(--panel);padding:14px 16px}
@@ -54,7 +55,7 @@ nav a:hover,nav a:focus-visible{background:var(--panel2);color:var(--g);outline:
 .calbtn:hover{transform:translateY(-2px) skewX(-4deg)}
 .calbtn:focus-visible{outline:3px solid #fff;outline-offset:4px}
 
-.lane{width:100%;height:auto;display:block}
+.lane{width:100%;height:auto;display:block;max-height:560px;-webkit-mask-image:radial-gradient(120% 95% at 50% 62%,#000 58%,transparent 100%);mask-image:radial-gradient(120% 95% at 50% 62%,#000 58%,transparent 100%)}
 
 /* Tabelle */
 .sec h2{margin-bottom:6px}
@@ -94,6 +95,35 @@ tr.me .bar{background:var(--g)}
 .ser tfoot td{font-weight:800;border-top:2px solid var(--line);border-bottom:0}
 @media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+
+/* Hero-Animation: Kugel rollt, Strike */
+.lane [class^="hx-"]{transform-box:view-box}
+.hx-burst,.hx-strike{opacity:0}
+.hx-trail{opacity:0;stroke-dasharray:100;stroke-dashoffset:100}
+@media(prefers-reduced-motion:no-preference){
+.hx-ball{animation:hxBall 6s cubic-bezier(.45,.05,.55,.95) infinite}
+.hx-spin{animation:hxSpin 6s linear infinite}
+.hx-trail{animation:hxTrail 6s ease-out infinite}
+.hx-pin{animation:hxPin 6s ease-out infinite}
+.hx-burst{animation:hxBurst 6s ease-out infinite}
+.hx-strike{animation:hxStrike 6s ease-out infinite}
+.hx-sign{animation:hxFlicker 7s steps(1) infinite}
+.hx-neon{animation:hxPulse 3s ease-in-out infinite alternate}
+.hx-beam{transform-origin:145px 0;animation:hxSway 9s ease-in-out infinite alternate}
+.hx-beam.b2{transform-origin:375px 0;animation-duration:11s;animation-direction:alternate-reverse}
+}
+@keyframes hxBall{0%{transform:none;opacity:0}6%{opacity:1}12%{transform:none}30%{transform:translate(22px,-130px) scale(.55)}44%{transform:translate(2px,-236px) scale(.22);opacity:1}47%,100%{transform:translate(2px,-242px) scale(.18);opacity:0}}
+@keyframes hxSpin{0%,12%{transform:rotate(0)}44%,100%{transform:rotate(-720deg)}}
+@keyframes hxTrail{0%,12%{opacity:0;stroke-dashoffset:100}30%{opacity:.8}44%{opacity:.7;stroke-dashoffset:0}60%,100%{opacity:0;stroke-dashoffset:0}}
+@keyframes hxPin{0%,44%{transform:none;opacity:1}60%,88%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}89%{transform:none;opacity:0}97%,100%{transform:none;opacity:1}}
+@keyframes hxBurst{0%,44%{opacity:0;transform:scale(.2)}48%{opacity:1;transform:scale(1)}64%,100%{opacity:0;transform:scale(1.7)}}
+@keyframes hxStrike{0%,47%{opacity:0;transform:scale(.5)}52%{opacity:1;transform:scale(1.12)}56%{transform:scale(1)}80%{opacity:1;transform:scale(1)}86%,100%{opacity:0;transform:scale(1)}}
+@keyframes hxFlicker{0%{opacity:1}90%{opacity:.35}91%{opacity:1}93%{opacity:.5}94%{opacity:1}}
+@keyframes hxPulse{from{opacity:.7}to{opacity:1}}
+@keyframes hxSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.rk{display:inline-block;vertical-align:middle;margin-left:.45em;padding:.2em .5em;font:800 .32em/1.2 "Exo 2",sans-serif;font-style:normal;color:#0b1a3a;background:var(--g);border-radius:4px;letter-spacing:.02em;transform:translateY(-.15em)}
+.rk.op{background:var(--g2);color:#fff}
 
 /* Eigene Seiten */
 section.page[hidden]{display:none}
@@ -219,40 +249,99 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
     </div>
   </div>
   <div class="lanebox">
-    <svg class="lane" viewBox="0 0 520 440" role="img" aria-label="Neon-Bowlingbahn mit Pins und Kugel">
+    <svg class="lane" viewBox="90 22 340 418" role="img" aria-label="Neon-Bowlingbahn: Die Kugel rollt auf die Pins zu, Strike">
       <defs>
-        <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18213a"/><stop offset="1" stop-color="#3b2c1c"/></linearGradient>
-        <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7bff" stop-opacity=".1"/><stop offset="1" stop-color="#4d8dff"/></linearGradient>
-        <radialGradient id="ball" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#9cc3ff"/><stop offset=".45" stop-color="#2563eb"/><stop offset="1" stop-color="#06123a"/></radialGradient>
-        <linearGradient id="pin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c4bd"/></linearGradient>
-        
+        <linearGradient id="hxSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1633"/><stop offset=".55" stop-color="#070c1c"/><stop offset="1" stop-color="#05070d"/></linearGradient>
+        <linearGradient id="hxWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a1a"/><stop offset=".5" stop-color="#5a3f22"/><stop offset="1" stop-color="#7a5630"/></linearGradient>
+        <linearGradient id="hxShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#cfe0ff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="hxBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d8dff" stop-opacity=".45"/><stop offset="1" stop-color="#4d8dff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="hxTrail" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4d8dff" stop-opacity="0"/><stop offset="1" stop-color="#9cc3ff" stop-opacity=".9"/></linearGradient>
+        <radialGradient id="hxBall" cx="34%" cy="28%" r="75%"><stop offset="0" stop-color="#c9ddff"/><stop offset=".3" stop-color="#4d8dff"/><stop offset=".7" stop-color="#1d3fae"/><stop offset="1" stop-color="#040b2a"/></radialGradient>
+        <radialGradient id="hxBurst"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#ffd23f" stop-opacity=".85"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+        <radialGradient id="hxDeck" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#ffd23f" stop-opacity=".35"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+        <linearGradient id="hxPin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef2ff"/><stop offset="1" stop-color="#a9b6d6"/></linearGradient>
+        <filter id="hxGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="hxSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+        <clipPath id="hxBallClip"><circle cx="260" cy="372" r="50"/></clipPath>
+        <g id="hxP">
+          <ellipse cx="0" cy="21" rx="9" ry="2.6" fill="#000" opacity=".45"/>
+          <path d="M0 -20c-4 0-5 4-3.6 8 .7 2 .4 3.4-1 5.3C-7 -4-7.7 0-6.6 5-5.8 9-3.3 21 0 21S5.8 9 6.6 5C7.7 0 7 -4 4.6 -6.7 3.2 -8.6 2.9 -10 3.6 -12 5 -16 4 -20 0 -20z" fill="url(#hxPin)"/>
+          <path d="M-3.6 -9.5h7.2M-3.9 -6.3h7.8" stroke="#2f7bff" stroke-width="1.8"/>
+        </g>
       </defs>
-      <!-- Hintergrund: Nachbarbahnen -->
-      <path d="M40 440 L196 92 L216 92 L120 440 Z" fill="#0e1424"/>
-      <path d="M480 440 L324 92 L304 92 L400 440 Z" fill="#0e1424"/>
+
+      <!-- Halle -->
+      <rect width="520" height="440" fill="url(#hxSky)"/>
+      <g class="hx-beam"><path d="M120 0 L170 0 L300 300 L40 300 Z" fill="url(#hxBeam)" opacity=".35"/></g>
+      <g class="hx-beam b2"><path d="M350 0 L400 0 L480 300 L220 300 Z" fill="url(#hxBeam)" opacity=".3"/></g>
+      <path d="M0 96 H520" stroke="#1c2840" stroke-width="2"/>
+      <!-- Nachbarbahnen -->
+      <path d="M-40 440 L190 120 L212 120 L96 440 Z" fill="#0c1222"/>
+      <path d="M560 440 L330 120 L308 120 L424 440 Z" fill="#0c1222"/>
+      <g stroke="#2f7bff" stroke-opacity=".25" stroke-width="2"><path d="M-40 440 L190 120"/><path d="M560 440 L330 120"/></g>
+
       <!-- Bahn -->
-      <path d="M120 440 L216 92 L304 92 L400 440 Z" fill="url(#lg)"/>
-      <path d="M120 440 L216 92" stroke="url(#gl)" stroke-width="4"/>
-      <path d="M400 440 L304 92" stroke="url(#gl)" stroke-width="4"/>
-      <g stroke="#4d8dff" stroke-opacity=".3" stroke-width="1.5"><path d="M180 440 L238 92"/><path d="M260 440 L260 92"/><path d="M340 440 L282 92"/></g>
-      <!-- Pfeile -->
-      <g fill="#ffd23f" opacity=".9"><path d="M222 300 l7 -16 l7 16 z"/><path d="M253 300 l7 -16 l7 16 z"/><path d="M284 300 l7 -16 l7 16 z"/></g>
-      <!-- Pin-Deck -->
-      <rect x="196" y="64" width="128" height="30" fill="#0a0e1a"/>
-      <path d="M196 64 H324" stroke="#ffd23f" stroke-width="3"/>
-      <g id="pins">
-        <g transform="translate(260 112)"><ellipse cx="0" cy="22" rx="10" ry="3" fill="#000" opacity=".4"/><path d="M0 -20c-4 0-5 4-3.6 8 .7 2 .4 3.4-1 5.3C-7 -4-7.7 0-6.6 5-5.8 9-3.3 22 0 22S5.8 9 6.6 5C7.7 0 7 -4 4.6 -6.7 3.2 -8.6 2.9 -10 3.6 -12 5 -16 4 -20 0 -20z" fill="url(#pin)"/><path d="M-4 -8h8" stroke="#2f7bff" stroke-width="2"/></g>
+      <path d="M110 440 L218 120 L302 120 L410 440 Z" fill="url(#hxWood)"/>
+      <g stroke="#2a1c10" stroke-opacity=".55" stroke-width="1"><path d="M146 440 L230 120"/><path d="M182 440 L242 120"/><path d="M224 440 L254 120"/><path d="M296 440 L266 120"/><path d="M338 440 L278 120"/><path d="M374 440 L290 120"/></g>
+      <path d="M190 440 L248 120 L272 120 L330 440 Z" fill="url(#hxShine)"/>
+      <!-- Neon-Rinnen -->
+      <g filter="url(#hxGlow)" class="hx-neon"><path d="M104 440 L215 120" stroke="#4d8dff" stroke-width="5"/><path d="M416 440 L305 120" stroke="#4d8dff" stroke-width="5"/></g>
+      <!-- Pfeile und Punkte -->
+      <g fill="#ffd23f" filter="url(#hxGlow)" class="hx-arrows">
+        <path d="M216 292 l7 -15 l7 15 z"/><path d="M238 286 l6 -14 l6 14 z"/><path d="M254 282 l6 -13 l6 13 z"/><path d="M270 286 l6 -14 l6 14 z"/><path d="M290 292 l7 -15 l7 15 z"/>
       </g>
-      <use href="#pins" x="-14" y="-10"/><use href="#pins" x="14" y="-10"/>
-      <use href="#pins" x="-28" y="-20"/><use href="#pins" x="0" y="-20"/><use href="#pins" x="28" y="-20"/>
-      <use href="#pins" x="-42" y="-30"/><use href="#pins" x="-14" y="-30"/><use href="#pins" x="14" y="-30"/><use href="#pins" x="42" y="-30"/>
+      <g fill="#ffd23f" opacity=".7"><circle cx="196" cy="428" r="2.5"/><circle cx="228" cy="428" r="2.5"/><circle cx="260" cy="428" r="2.5"/><circle cx="292" cy="428" r="2.5"/><circle cx="324" cy="428" r="2.5"/></g>
+
+      <!-- Pin-Deck -->
+      <rect x="200" y="92" width="120" height="30" fill="#080c18"/>
+      <path d="M200 92 H320 L302 122 H218 Z" fill="url(#hxDeck)"/>
+      <path d="M198 92 H322" stroke="#ffd23f" stroke-width="3" filter="url(#hxGlow)"/>
+
+      <!-- Leuchtspur der Kugel -->
+      <path class="hx-trail" pathLength="100" d="M260 420 C 276 330, 290 230, 262 140" stroke="url(#hxTrail)" stroke-width="22" fill="none" stroke-linecap="round" filter="url(#hxSoft)"/>
+
+      <!-- Pins: hinten zuerst -->
+      <g class="hx-pin" style="--dx:-60px;--dy:-34px;--r:-80deg;transform-origin:227px 120px"><use href="#hxP" transform="translate(227 108) scale(.5)"/></g>
+      <g class="hx-pin" style="--dx:-22px;--dy:-48px;--r:-40deg;transform-origin:249px 120px"><use href="#hxP" transform="translate(249 108) scale(.5)"/></g>
+      <g class="hx-pin" style="--dx:24px;--dy:-50px;--r:50deg;transform-origin:271px 120px"><use href="#hxP" transform="translate(271 108) scale(.5)"/></g>
+      <g class="hx-pin" style="--dx:62px;--dy:-30px;--r:85deg;transform-origin:293px 120px"><use href="#hxP" transform="translate(293 108) scale(.5)"/></g>
+      <g class="hx-pin" style="--dx:-50px;--dy:-14px;--r:-110deg;transform-origin:238px 126px"><use href="#hxP" transform="translate(238 114) scale(.54)"/></g>
+      <g class="hx-pin" style="--dx:4px;--dy:-58px;--r:170deg;transform-origin:260px 126px"><use href="#hxP" transform="translate(260 114) scale(.54)"/></g>
+      <g class="hx-pin" style="--dx:52px;--dy:-16px;--r:120deg;transform-origin:282px 126px"><use href="#hxP" transform="translate(282 114) scale(.54)"/></g>
+      <g class="hx-pin" style="--dx:-44px;--dy:6px;--r:-150deg;transform-origin:249px 133px"><use href="#hxP" transform="translate(249 120) scale(.58)"/></g>
+      <g class="hx-pin" style="--dx:46px;--dy:4px;--r:140deg;transform-origin:271px 133px"><use href="#hxP" transform="translate(271 120) scale(.58)"/></g>
+      <g class="hx-pin" style="--dx:-8px;--dy:-66px;--r:-200deg;transform-origin:260px 140px"><use href="#hxP" transform="translate(260 126) scale(.62)"/></g>
+
+      <!-- Strike-Blitz -->
+      <g class="hx-burst" style="transform-origin:260px 122px">
+        <circle cx="260" cy="122" r="46" fill="url(#hxBurst)"/>
+        <g stroke="#ffd23f" stroke-width="3" stroke-linecap="round"><path d="M260 70v18M260 156v18M208 122h18M294 122h18M224 86l12 12M284 146l12 12M296 86l-12 12M236 146l-12 12"/></g>
+      </g>
+
       <!-- Kugel -->
-      <ellipse cx="262" cy="414" rx="56" ry="10" fill="#000" opacity=".55"/>
-      <circle cx="262" cy="362" r="52" fill="url(#ball)"/>
-      <circle cx="262" cy="362" r="52" fill="none" stroke="#ffd23f" stroke-width="2" opacity=".8"/>
-      <g fill="#020818"><circle cx="248" cy="342" r="6"/><circle cx="268" cy="338" r="6"/><circle cx="260" cy="360" r="7"/></g>
-      <path d="M224 336 a44 44 0 0 1 30 -22" stroke="#e6efff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
-      <text x="262" y="52" text-anchor="middle" font-family="Exo 2,Impact,sans-serif" font-style="italic" font-weight="900" font-size="34" fill="#ffd23f">R3sG</text>
+      <g class="hx-ball" style="transform-origin:260px 372px">
+        <ellipse cx="262" cy="424" rx="52" ry="9" fill="#000" opacity=".55"/>
+        <circle cx="260" cy="372" r="60" fill="#2f7bff" opacity=".35" filter="url(#hxSoft)"/>
+        <circle cx="260" cy="372" r="50" fill="url(#hxBall)"/>
+        <g clip-path="url(#hxBallClip)">
+          <g class="hx-spin" style="transform-origin:260px 372px">
+            <path d="M214 352 C 240 330, 270 392, 306 360" stroke="#9cc3ff" stroke-width="6" fill="none" opacity=".35"/>
+            <path d="M220 396 C 250 376, 282 410, 304 390" stroke="#ffd23f" stroke-width="3" fill="none" opacity=".5"/>
+            <g fill="#020818"><circle cx="246" cy="352" r="6"/><circle cx="266" cy="348" r="6"/><circle cx="258" cy="370" r="7"/></g>
+          </g>
+        </g>
+        <circle cx="260" cy="372" r="50" fill="none" stroke="#ffd23f" stroke-width="2" opacity=".85"/>
+        <path d="M222 346 a42 42 0 0 1 28 -21" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/>
+      </g>
+
+      <!-- Neon-Schild -->
+      <g filter="url(#hxGlow)" class="hx-sign">
+        <text x="260" y="60" text-anchor="middle" font-family="Exo 2,Impact,sans-serif" font-style="italic" font-weight="900" font-size="44" fill="#ffd23f" letter-spacing="1">R3sG</text>
+      </g>
+      <text x="260" y="80" text-anchor="middle" font-family="Exo 2,sans-serif" font-weight="800" font-size="11" fill="#9cc3ff" letter-spacing="5">TKD QUELLE · BOWLING</text>
+      <g class="hx-strike" style="transform-origin:260px 200px" filter="url(#hxGlow)">
+        <text x="260" y="212" text-anchor="middle" font-family="Exo 2,Impact,sans-serif" font-style="italic" font-weight="900" font-size="46" fill="#fff" stroke="#2f7bff" stroke-width="2" paint-order="stroke">STRIKE!</text>
+      </g>
     </svg>
   </div>
 </div></section>
@@ -394,7 +483,14 @@ function show(data) {
   } else {
     const n = days[nextIdx], h = hall(n.hk);
     $('kick').textContent = 'Nächster Spieltag · ' + n.no + '. Spieltag · ' + n.liga;
-    $('match').innerHTML = esc(ME) + '<span class="vs">gegen</span>' + esc(n.opp);
+    // Namen ohne Mannschaftsnummer, dafür mit aktuellem Tabellenplatz
+    const ptab = data.phasen[n.pi].tabelle || [];
+    const plz = t => { const r = ptab.find(x => x[2] === t); return r ? r[0] : 0; };
+    const kurz = t => t.replace(/\s*\(\d+\)$/, '');
+    const badge = (t, cls) => plz(t) ? '<span class="rk' + cls + '">Platz ' + plz(t) + '</span>' : '';
+    // letztes Wort und Platz zusammenhalten, damit der Platz nie allein in einer Zeile steht
+    const nameRk = (t, cls) => { const k = esc(kurz(t)), i = k.lastIndexOf(' '); return k.slice(0, i + 1) + '<span class="nw">' + k.slice(i + 1) + badge(t, cls) + '</span>'; };
+    $('match').innerHTML = nameRk(ME, '') + '<span class="vs">gegen</span>' + nameRk(n.opp, ' op');
     $('fDate').textContent = de(n.d).slice(0, 6);
     $('fDay').textContent = WD[n.start.getDay()] + ', ' + n.start.getFullYear();
     $('fTime').innerHTML = esc(n.time) + ' <small>Uhr</small>';
