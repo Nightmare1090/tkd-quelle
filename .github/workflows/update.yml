@@ -2,8 +2,10 @@ name: Tabelle aktualisieren
 
 on:
   schedule:
-    - cron: "0 6 * * *"   # jeden Morgen um 7 Uhr (Winterzeit)
-  workflow_dispatch:       # zusätzlich per Knopfdruck startbar
+    # Dienstags stündlich. Zeiten in UTC: 02:00 UTC = 4 Uhr Sommerzeit / 3 Uhr Winterzeit.
+    # update.py überspringt alles vor 4 Uhr Berliner Zeit und hört auf, sobald die Daten aktuell sind.
+    - cron: "0 2-22 * * 2"
+  workflow_dispatch:       # per Knopfdruck: ruft immer ab
 
 permissions:
   contents: write
@@ -18,6 +20,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python update.py
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' }}
       - name: Änderungen speichern
         run: |
           if git diff --quiet data.json; then
