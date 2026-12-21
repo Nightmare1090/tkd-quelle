@@ -45,9 +45,10 @@ def iso(d: str) -> str:
 
 
 def pdf_text(url: str) -> str:
+    """Text aller Seiten (Seite 1: Ergebnisse und Tabelle, danach die Schnittliste)."""
     data = requests.get(url, headers=UA, timeout=60).content
     with pdfplumber.open(io.BytesIO(data)) as p:
-        return "\n".join(norm(l) for l in (p.pages[0].extract_text() or "").splitlines())
+        return "\n".join(norm(l) for pg in p.pages for l in (pg.extract_text() or "").splitlines())
 
 
 def liga_von(text: str) -> str | None:
@@ -118,7 +119,16 @@ def tabelle(url: str, liga: str) -> dict:
             erg.append(list(r.groups()))
     if len(tab) < 4 or not erg:
         raise ValueError(f"Tabelle Oberliga {liga} nicht lesbar ({len(tab)} Zeilen, {len(erg)} Ergebnisse)")
-    return {"spieltag": int(m.group(1)), "datum": m.group(2), "tabelle": tab, "ergebnisse": erg, "quelle": url}
+    # Schnittliste: Pl. Name BSG Sp. Pins Ø b.Sp. b.Ser. | Sp. Pins am letzten Spieltag
+    schnitt = []
+    for z in zeilen:
+        r = re.fullmatch(rf"(\d+)\. (.+?) ({nre}) (\d+) (\d+) (\d+,\d\d) (\d+) (\d+) (\d+) (\d+)", z)
+        if r:
+            g = r.groups()
+            schnitt.append([int(g[0]), g[1], g[2], int(g[3]), int(g[4]), g[5], int(g[6]), int(g[7]),
+                            int(g[8]), int(g[9])])
+    return {"spieltag": int(m.group(1)), "datum": m.group(2), "tabelle": tab, "ergebnisse": erg,
+            "schnitt": schnitt, "quelle": url}
 
 
 def fertig(sp: dict, tb: dict | None) -> bool:
@@ -178,7 +188,16 @@ def sammeln() -> dict:
             "quellen": [p["quelle"]] + ([t["quelle"]] if t else []),
             "_erg": (iso(t["datum"]), t["ergebnisse"]) if t else None,
         })
-    return {"phasen": out, "hinweis": " · ".join(hinweis)}
+    # Spielerstatistik aus der Schnittliste der jüngsten Phase mit Tabelle
+    spieler = None
+    for l, p in reversed(phasen):
+        t = tb.get(l)
+        if t and t["schnitt"]:
+            spieler = {"liga": p["liga"], "datum": t["datum"], "spieltag": t["spieltag"],
+                       "anzahl": len(t["schnitt"]),
+                       "liste": [[r[0], r[1]] + r[3:] for r in t["schnitt"] if r[2] == TEAM]}
+            break
+    return {"phasen": out, "hinweis": " · ".join(hinweis), "spieler": spieler}
 
 
 def daten_aktuell(alt: dict, heute: date) -> bool:
@@ -210,8 +229,17 @@ def main() -> None:
         if p["_erg"]:
             ergebnisse[p["_erg"][0]] = p["_erg"][1]
         del p["_erg"]
+    # Serien je Spieltag sammeln (FVB zeigt immer nur den letzten Spieltag)
+    serien = dict(alt.get("serien", {}))
+    sp = neu["spieler"]
+    if sp:
+        # liste: [Pl., Name, Sp., Pins, Ø, b.Spiel, b.Serie, Sp. am Spieltag, Pins am Spieltag]
+        tag = {r[1]: [r[7], r[8]] for r in sp["liste"] if r[7] > 0}
+        if tag:
+            serien[iso(sp["datum"])] = tag
     daten = {"team": TEAM, "hinweis": neu["hinweis"], "phasen": neu["phasen"],
-             "ergebnisse": dict(sorted(ergebnisse.items()))}
+             "ergebnisse": dict(sorted(ergebnisse.items())),
+             "spieler": sp, "serien": dict(sorted(serien.items()))}
     if daten == alt:
         print("Keine Änderung")
         return

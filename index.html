@@ -76,6 +76,24 @@ tr.me .bar{background:var(--g)}
 .ph{font-size:clamp(20px,3vw,26px);color:var(--g);margin:18px 0 4px}
 .ph:first-child{margin-top:0}
 
+
+/* Statistik */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:26px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--g2);border-radius:6px;padding:14px 16px;min-width:0}
+.kpi.gold{border-top-color:var(--g)}
+.kpi span{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.kpi b{display:block;font:italic 900 clamp(26px,4vw,34px)/1.1 "Exo 2",sans-serif;color:var(--ink);margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.kpi.gold b{color:var(--g)}
+.kpi small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.st h3{font-size:clamp(18px,2.6vw,22px);margin:26px 0 10px}
+#sbody tr.few td{color:var(--muted)}
+.ser td.best{color:var(--g);font-weight:800}
+.ser th:first-child,.ser td:first-child{text-align:left;font:inherit;color:var(--ink)}
+.ser th:not(:first-child),.ser td:not(:first-child){width:5.5em}
+#sbody tr.few td:nth-child(n+2){color:var(--muted)}
+.ser tfoot td{font-weight:800;border-top:2px solid var(--line);border-bottom:0}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* Spieltage */
 .days{display:grid;gap:8px}
 details{background:var(--panel);border:1px solid var(--line);border-radius:6px}
@@ -155,7 +173,7 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 <header><div class="in">
   <a class="mark" href="#top">R3sG</a>
   <span class="team" id="teamLiga">TKD Quelle (2)</span>
-  <nav><a href="#live">Live</a><a href="#tabelle">Tabelle</a><a href="#spieltage">Spieltage</a><a href="#bahnen">Bahnen</a></nav>
+  <nav><a href="#live">Live</a><a href="#tabelle">Tabelle</a><a href="#statistik">Statistik</a><a href="#spieltage">Spieltage</a><a href="#bahnen">Bahnen</a></nav>
 </div></header>
 
 <section class="band hero" id="top"><div class="in">
@@ -242,6 +260,21 @@ button.c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
   </table></div>
   <p class="note">Sortiert nach Gesamtwertung (Bonus + Punkte). Pfeil = Veränderung zum letzten Spieltag.</p>
   <p class="hint" id="hinweis"></p>
+</div></section>
+
+<section class="band sec st" id="statistik" style="background:#080b10;border-top:1px solid var(--line)"><div class="in">
+  <h2>Statistik</h2>
+  <p class="sub" id="sSub">Spielerwerte aus der Schnittliste des FVB</p>
+  <div class="kpis" id="kpis"></div>
+  <h3>Spieler</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Spieler</th><th>Ø</th><th>Sp.</th><th class="hide-s">Pins</th><th class="hide-s">b. Spiel</th><th class="hide-s">b. Serie</th><th>Letzte Serie</th><th class="hide-s">Liga-Platz</th></tr></thead>
+    <tbody id="sbody"></tbody>
+  </table></div>
+  <p class="note" id="sNote"></p>
+  <h3>Serien je Spieltag</h3>
+  <div class="scroll"><table class="ser" id="ser"></table></div>
+  <p class="note">Wird nach jedem Spieltag automatisch ergänzt. Der FVB veröffentlicht immer nur den neuesten Spieltag, deshalb beginnt die Aufzeichnung mit dem 07.12.2026. Gelb = beste Serie des Abends.</p>
 </div></section>
 
 <section class="band sec" id="spieltage" style="background:#080b10;border-block:1px solid var(--line)"><div class="in">
@@ -366,6 +399,46 @@ function show(data) {
   if (data.phasen.length === 1 && data.hinweis) hint = 'Nach der Hinrunde: ' + data.hinweis + '. Die Seite wechselt dann automatisch.';
   else if (tp && tp !== last) hint = 'Hinrunde beendet. ' + ME + ' spielt jetzt in der ' + last.liga + ' (' + last.titel + '). Deren Tabelle erscheint nach dem ersten Spieltag.';
   $('hinweis').textContent = hint;
+
+
+  // Statistik aus der Schnittliste
+  const S = data.spieler, SER = data.serien || {};
+  if (S && S.liste.length) {
+    const nm = n => { const [l, f] = n.split(', '); return f ? f + ' ' + l : n; };
+    const num = v => parseFloat(String(v).replace(',', '.'));
+    const L = S.liste.map(r => ({ pl: r[0], n: nm(r[1]), sp: r[2], pins: r[3], avg: r[4], bs: r[5], bser: r[6], tsp: r[7], tp: r[8] }))
+      .sort((a, b) => num(b.avg) - num(a.avg));
+    const minSp = Math.ceil(S.spieltag * 3 * 2 / 3);   // FVB-Regel: mind. 2/3 aller Spiele
+    const reg = L.filter(x => x.sp >= minSp);
+    const top = (reg.length ? reg : L)[0];
+    const bsp = L.reduce((a, b) => b.bs > a.bs ? b : a), bse = L.reduce((a, b) => b.bser > a.bser ? b : a);
+    const tab = (data.phasen.find(p => p.liga === S.liga) || {}).tabelle || [];
+    const me = tab.find(r => r[2] === ME);
+    const avgRank = me ? [...tab].sort((a, b) => num(b[8]) - num(a[8])).findIndex(r => r === me) + 1 : 0;
+    $('sSub').textContent = ME + ' · ' + S.liga + ' · Stand ' + S.datum + ' (' + S.spieltag + '. Spieltag)';
+    const kpi = (cls, t, v, sub) => '<div class="kpi ' + cls + '"><span>' + t + '</span><b>' + esc(v) + '</b><small>' + esc(sub) + '</small></div>';
+    $('kpis').innerHTML =
+      (me ? kpi('', 'Team-Schnitt', me[8], 'Platz ' + avgRank + ' von ' + tab.length + ' im Ligaschnitt') : '') +
+      kpi('gold', 'Bester Schnitt', top.avg, top.n + ' · Platz ' + top.pl + ' von ' + S.anzahl + ' in der Liga') +
+      kpi('', 'Bestes Spiel', bsp.bs, bsp.n) +
+      kpi('', 'Beste Serie', bse.bser, bse.n);
+    const lo = Math.min(...L.map(x => num(x.avg))) - 10, hi = Math.max(...L.map(x => num(x.avg)));
+    $('sbody').innerHTML = L.map((x, i) => '<tr class="' + (x.sp < minSp ? 'few' : '') + '"><td>' + (i + 1) + '</td><td>' + esc(x.n) + '</td>' +
+      '<td><span class="bar" style="width:' + Math.round((num(x.avg) - lo) / (hi - lo) * 60) + 'px"></span>' + esc(x.avg) + '</td>' +
+      '<td>' + x.sp + '</td><td class="hide-s">' + x.pins.toLocaleString('de-DE') + '</td><td class="hide-s">' + x.bs + '</td><td class="hide-s">' + x.bser + '</td>' +
+      '<td>' + (x.tsp ? x.tp : '–') + '</td><td class="hide-s">' + x.pl + '. von ' + S.anzahl + '</td></tr>').join('');
+    $('sNote').textContent = 'Sortiert nach Schnitt. Grau = weniger als ' + minSp + ' Spiele (2/3 aller Spiele, wie beim FVB für die Top-Ten). Letzte Serie = 3 Spiele am ' + S.datum + '.';
+    // Serien je Spieltag
+    const ds = Object.keys(SER).sort();
+    const rank = w => { const i = L.findIndex(x => x.n === nm(w)); return i < 0 ? 999 : i; };
+    const who = [...new Set(ds.flatMap(d => Object.keys(SER[d])))].sort((a, b) => rank(a) - rank(b));
+    const myPins = d => { const r = (ERG[d] || []).find(x => x[0] === ME || x[1] === ME); if (!r) return ''; const [a, b] = r[3].split(':'); return r[0] === ME ? a : b; };
+    $('ser').innerHTML = ds.length ? '<thead><tr><th>Spieler</th>' + ds.map(d => '<th>' + de(d).slice(0, 6) + '</th>').join('') + '</tr></thead><tbody>' +
+      who.map(w => '<tr><td>' + esc(nm(w)) + '</td>' + ds.map(d => {
+        const v = SER[d][w], best = Math.max(...Object.values(SER[d]).map(x => x[1]));
+        return '<td' + (v && v[1] === best ? ' class="best"' : '') + '>' + (v ? v[1] : '–') + '</td>';
+      }).join('') + '</tr>').join('') + '</tbody><tfoot><tr><td>Team</td>' + ds.map(d => '<td>' + myPins(d) + '</td>').join('') + '</tr></tfoot>' : '';
+  }
 
   // Alle Spieltage, nach Runde gruppiert
   let html = '', pi = -1;
