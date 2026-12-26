@@ -2,6 +2,96 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin">
+<script>
+(() => {
+  const id='ub953kr1wyodkmdmph5x8r3nmsyq8y', login='gutholz_berlin';
+  const redirect='https://nightmare1090.github.io/tkd-quelle/', key='tkd.oauth.pkce';
+  const oauth='https://id.twitch.tv/oauth2/';
+  const params=new URLSearchParams(location.search);
+  const callback=params.has('code') || params.has('error');
+  if(callback) history.replaceState(null,'',location.pathname+'#live');
+  const enc=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+  const random=()=>enc(crypto.getRandomValues(new Uint8Array(32)));
+  const $=s=>document.getElementById(s);
+  document.addEventListener('DOMContentLoaded',async()=>{
+    const start=$('twStart'), msg=$('twMessage'), end=$('twStop'), refresh=$('twCheck');
+    let token='', timer, version=0;
+    function ui(text,connected=false){
+      msg.textContent=text;
+      start.hidden=connected;
+      end.hidden=refresh.hidden=!connected;
+      start.disabled=false;
+    }
+    const request=(url,options)=>fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(20000),...options});
+    const post=(path,values)=>request(oauth+path,{method:'POST',body:new URLSearchParams({client_id:id,...values})});
+    function clear(){
+      token='';version++;clearTimeout(timer);
+    }
+    async function disconnect(message){
+      const old=token;clear();ui(message);
+      if(old){try{const r=await post('revoke',{token:old});if(!r.ok)throw Error()}catch{if(!token)msg.textContent+=' Der Widerruf bei Twitch konnte nicht bestätigt werden.'}}
+    }
+    end.onclick=()=>disconnect('In diesem Tab getrennt.');
+    start.onclick=async()=>{
+      try{
+        if(location.origin+location.pathname!==redirect){location.assign(redirect+'#live');return}
+        start.disabled=true;
+        const verifier=random(),state=random();
+        const challenge=enc(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
+        sessionStorage.setItem(key,JSON.stringify({state,verifier,at:Date.now()}));
+        const args=new URLSearchParams({client_id:id,redirect_uri:redirect,response_type:'code',scope:'',state,code_challenge:challenge,code_challenge_method:'S256',force_verify:'true'});
+        location.assign(oauth+'authorize?'+args);
+      }catch{ui('Bitte öffne die Seite direkt in Safari und erlaube den Sitzungsspeicher.')}
+    };
+    async function check(){
+      const seq=version;
+      if(!token || refresh.disabled)return;
+      refresh.disabled=true;
+      try{
+        const r=await request(oauth+'validate',{headers:{Authorization:'OAuth '+token}});
+        if(seq!==version)return;
+        if(!r.ok){clear();ui('Sitzung nicht bestätigt. Bitte erneut verbinden.');return}
+        const user=await r.json();
+        if(seq!==version)return;
+        if(user.login!==login || user.client_id!==id || user.scopes?.length || !user.user_id){
+          await disconnect('Freigabe passt nicht. Bitte mit gutholz_berlin ohne Zusatzrechte anmelden.');return
+        }
+        clearTimeout(timer);
+        timer=setTimeout(()=>{clear();ui('Sitzung abgelaufen. Bitte erneut verbinden.')},Math.min(3600,user.expires_in||3600)*1000);
+        ui('Verbunden mit '+login+' · Streamstatus wird geladen …',true);
+        const live=await request('https://api.twitch.tv/helix/streams?user_id='+encodeURIComponent(user.user_id),{headers:{'Client-Id':id,Authorization:'Bearer '+token}});
+        if(!live.ok)throw Error();
+        const stream=(await live.json()).data[0];
+        if(seq!==version)return;
+        ui('Verbunden mit '+login+' · '+(stream?'Live · '+stream.viewer_count+' Zuschauer · '+stream.title:'Offline')+' · Stand '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),true);
+      }catch{
+        if(seq!==version)return;
+        if(end.hidden){clear();ui('Twitch konnte das Konto nicht bestätigen. Bitte erneut versuchen.')}
+        else ui('Statusabruf fehlgeschlagen. Bitte aktualisieren.',true);
+      }finally{refresh.disabled=false}
+    }
+    refresh.onclick=check;
+    window.addEventListener('pageshow',e=>{start.disabled=false;if(e.persisted&&token)check()});
+    if(params.get('manager')==='1') $('twPanel').open=true;
+    if(!callback)return;
+    $('twPanel').open=true;
+    start.disabled=true;
+    msg.textContent='Twitch-Freigabe wird geprüft …';
+    try{
+      const pending=JSON.parse(sessionStorage.getItem(key)||'null');
+      sessionStorage.removeItem(key);
+      if(!pending || pending.state!==params.get('state') || Date.now()-pending.at>600000){ui('Anmeldung abgelaufen oder in einem anderen Tab gestartet. Bitte neu verbinden.');return}
+      if(params.has('error')||!params.get('code')){ui('Anmeldung abgebrochen oder von Twitch abgelehnt.');return}
+      const r=await post('token',{code:params.get('code'),code_verifier:pending.verifier,grant_type:'authorization_code',redirect_uri:redirect});
+      if(!r.ok){ui('Twitch hat die Anmeldung abgelehnt. Bitte den Client-Typ „Öffentlich“ und die Weiterleitungsadresse prüfen.');return}
+      token=(await r.json()).access_token;
+      if(!token)throw Error();
+      await check();
+    }catch{clear();ui('Verbindung fehlgeschlagen. Bitte in Safari erneut versuchen.')}
+  });
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TKD Quelle Bowling</title>
 <meta name="claude:search" content="Bowling-Teamseite für TKD Quelle (2) in der Oberliga der Berliner Bowlingliga. Zeigt den nächsten Spieltag mit Bahn, Adresse und Uhrzeit, die aktuelle Tabelle und alle Spieltage der Saison 2026/27, auch nach dem Wechsel in die Aufstiegs- oder Abstiegsrunde. Dunkles Design in Blau und Gelb im Gaming-Stil mit eigenem Kalender-Button, der einen Monatskalender aller Spieltage öffnet, und eingebettetem Twitch-Livestream mit LIVE-Banner.">
@@ -348,6 +438,12 @@ h2,#gcTitle{font-size:28px}.kpis,.leaders,.squad{gap:7px}.kpi{padding:12px}.kpi 
 @media(min-width:981px) and (max-width:1180px){.season{display:none}}
 @media(max-width:980px){#appBtn{margin-left:0}}
 @media(max-width:370px){.season{display:none}#appBtn{margin-left:auto}}
+#twPanel{margin-top:20px;clip-path:none;background:#101b32;border:1px solid #49527a}
+#twPanel summary{display:block;color:#ede3ff;font-weight:700;padding:14px;font-size:15px}
+#twPanel summary:after{content:'+';float:right}#twPanel[open] summary:after{content:'−'}
+#twPanel>div{padding:0 15px 15px;color:#c5d2ec;font-size:14px;overflow-wrap:anywhere}
+#twPanel button{border:0;border-radius:10px;padding:12px;min-height:44px;background:#6932cb;color:white;cursor:pointer;font:650 14px Inter,sans-serif;margin:3px}
+#twPanel #twStop{background:#324065}#twPanel button:disabled{opacity:.55}
 </style>
 <!-- Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
@@ -627,6 +723,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <h2 style="margin-top:12px">Live auf Twitch</h2>
     <p class="sub" id="liveText" style="margin-top:8px">Spieltage, Training und Gaming live bei gutholz_berlin. Folge dem Kanal, dann sagt Twitch dir Bescheid, sobald es losgeht.</p>
     <a class="twbtn" href="https://www.twitch.tv/gutholz_berlin" target="_blank" rel="noopener">Auf Twitch folgen</a>
+    <details id="twPanel">
+      <summary>KI Manager · Kanal verbinden</summary>
+      <div>
+        <p>Nur für gutholz_berlin. Zum Zuschauen ist keine Anmeldung nötig.</p>
+        <p id="twMessage" role="status">Die Website prüft dein Konto und liest den Streamstatus. Keine Schreibrechte. Nur in diesem Tab bis zum Neuladen, maximal eine Stunde.</p>
+        <button id="twStart" type="button">Mit Twitch verbinden</button>
+        <button id="twCheck" type="button" hidden>Status aktualisieren</button>
+        <button id="twStop" type="button" hidden>Trennen</button>
+      </div>
+    </details>
   </div>
 </div></section>
 
