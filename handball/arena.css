@@ -225,3 +225,21 @@ summary:after{grid-column:4}
 }
 @media(max-width:370px){header .in{column-gap:5px}.team{width:88px}.appbtn span{display:none}.appbtn{padding:10px 13px}.facts{gap:3%}.facts div+div{padding-left:3%}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
+.srt th{padding:0 10px}
+.srt th:nth-child(-n+2){padding:0 12px}
+.srt th button{padding:15px 4px;font-weight:inherit;letter-spacing:inherit;white-space:nowrap}
+.srt th[aria-sort] button{color:var(--ice)}
+.srt th[aria-sort=descending] button:after{content:" ▾"}
+.srt th[aria-sort=ascending] button:after{content:" ▴"}
+.srt td{padding:12px 10px;white-space:nowrap}
+.srt :is(tbody,tfoot) td:nth-child(2){position:sticky;left:0;background:white}
+.srt tbody tr:nth-child(even) td:nth-child(2){background:#f7faff}
+.srt tbody tr.me td:nth-child(2){background:var(--blue)}
+.srt tfoot td{border-top:2px solid var(--line);border-bottom:0;font-weight:850}
+.srt .z{opacity:.45}
+.wisch{color:var(--muted);margin:0 0 12px;font-size:14px}
+.top5{margin-bottom:44px}
+.top5 .gbox ul{margin:0}
+.top5 li.me span{color:var(--blue);font-weight:800}
+.rep{display:grid;gap:5px;margin-bottom:12px}
+@media(max-width:700px){.srt td{padding:12px 8px}#mtab td:nth-child(2){white-space:normal;min-width:120px}}

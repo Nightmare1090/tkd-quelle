@@ -33,5 +33,15 @@ for d, t, h, a, b in D["spiele"]:
     for r in D["ergebnisse"]:
         if (r[1], r[2]) == (a, b) and r[0] != d:
             fehler.append(f"Datum passt nicht: {a} - {b}: {d} / {r[0]}")
+for datum, b in D.get("berichte", {}).items():  # [Name, Tore, 7m-Tore, 7m-Versuche, Gelb, Zeitstrafen, Rot]
+    e = next((r for r in D["ergebnisse"] if r[0] == datum and D["team"] in r[1:3]), None)
+    if not e:
+        fehler.append(f"Bericht ohne Ergebnis: {datum}")
+    elif sum(s[1] for s in b["spielerinnen"]) != (e[3] if e[1] == D["team"] else e[4]):
+        fehler.append(f"Bericht {datum}: Tore der Spielerinnen passen nicht zum Ergebnis")
+    if any(len(s) != 7 or s[2] > s[1] or s[2] > s[3] for s in b["spielerinnen"]):
+        fehler.append(f"Bericht {datum}: Siebenmeter fehlerhaft")
+if set(D.get("teamstatistik", teams)) != set(teams):
+    fehler.append("Mannschaftsstatistik passt nicht zu den Teams der Tabelle")
 print("\n".join(fehler) if fehler else "Alles stimmig")
 raise SystemExit(bool(fehler))

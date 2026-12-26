@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Private Fanseite: 1. Frauen von Blau-Weiß 1890, Oberliga Berlin. Nächstes Spiel, Tabelle, Statistik und Spielplan.">
+<meta name="description" content="Private Fanseite: 1. Frauen von Blau-Weiß 1890, Oberliga Berlin. Nächstes Spiel, Tabelle, Statistik mit Toren, Siebenmetern und Karten, Spielplan und Schiedsrichter.">
 <title>Blau-Weiß 1890 Handball</title>
 <meta name="theme-color" content="#061942"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="arena.css">
@@ -24,6 +24,7 @@
     <h1 id="match">Blau-Weiß 1890</h1>
     <div class="facts"><div><b id="fDate">–</b><span id="fDay">Datum</span></div><div><b id="fTime">–</b><span>Anwurf</span></div><div><b id="fHeim">–</b><span id="fHall">Halle</span></div></div>
     <p class="addr" id="addr"></p>
+    <p class="addr" id="sr" hidden></p>
     <p class="count" id="count"></p>
     <div class="acts">
       <button class="calbtn" id="openCal" type="button" aria-haspopup="dialog">
@@ -68,12 +69,16 @@
   <div class="kpis" id="kpis"></div>
   <h3>Tordifferenz je Spiel</h3><div class="diff" id="diff"></div>
   <h3>Heim und auswärts</h3><div class="scroll"><table class="vs-t" id="ha"></table></div>
-  <h3>Torschützinnen</h3>
-  <div class="scroll"><table><thead><tr><th>#</th><th>Spielerin</th><th>Tore</th><th>Sp.</th><th>Ø</th><th class="hide-s">Liga-Platz</th></tr></thead><tbody id="sbody"></tbody></table></div>
-  <p class="note">Nur Spielerinnen aus den Top 100 der Liga. Weitere Torschützinnen führt nuLiga dort nicht auf.</p>
+  <h3>Spielerinnen: Tore, Siebenmeter, Karten</h3><p class="wisch">Tippe auf eine Spaltenüberschrift, um danach zu sortieren. Am Handy nach links wischen für die Karten.</p>
+  <div class="scroll"><table class="srt" id="ptab"><thead></thead><tbody id="sbody"></tbody><tfoot></tfoot></table></div>
+  <p class="note" id="pnote"></p>
+  <h3>Mannschaften: Siebenmeter und Strafen</h3>
+  <div class="scroll"><table class="srt" id="mtab"><thead></thead><tbody></tbody></table></div>
+  <p class="note">Gelbe Karten zählen auch Verwarnungen gegen die Bank mit. 2 Min. = Zeitstrafen.</p>
+  <div class="gc top5"><div><h3>Liga: meiste Tore</h3><div class="gbox"><ul id="ltT"></ul></div></div><div><h3>Liga: meiste Siebenmeter-Tore</h3><div class="gbox"><ul id="lt7"></ul></div></div></div>
 </div></section>
 
-<section class="band sec page" id="spieltage"><div class="in"><h2>Alle Spiele</h2><p class="sub">Saison 2026/27. Zum Aufklappen tippen, dann siehst du Halle und Route.</p><div class="days" id="days"></div></div></section>
+<section class="band sec page" id="spieltage"><div class="in"><h2>Alle Spiele</h2><p class="sub">Saison 2026/27. Zum Aufklappen tippen, dann siehst du Schiedsrichter, Torschützinnen, Strafen, Halle und Route.</p><div class="days" id="days"></div></div></section>
 <section class="band sec page" id="hallen"><div class="in"><h2>Die Hallen</h2><p class="sub">Wo Blau-Weiß diese Saison spielt.</p><div class="halls" id="halls"></div></div></section>
 
 <footer class="band"><div class="in"><span>Private Fanseite, kein offizielles Angebot des Vereins. Daten: <a href="https://hvberlin-handball.liga.nu/">nuLiga, Handball-Verband Berlin</a></span><span id="stand"></span></div></footer>
@@ -86,12 +91,13 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const de=d=>d.split('-').reverse().join('.'),pad=n=>String(n).padStart(2,'0'),k1=v=>v.toFixed(1).replace('.',','),vz=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
 const at=(d,t)=>{const[y,m,x]=d.split('-').map(Number),[h,i]=t.split(':').map(Number);return new Date(y,m-1,x,h,i)};
+const pc=v=>Math.round(v*100)+' %';
 const li=(a,b)=>'<li><span>'+esc(a)+'</span><b>'+esc(b)+'</b></li>';
 function show(D){
   const ME=D.team,T=D.tabelle,now=new Date(),pl=t=>T.findIndex(r=>r[0]===t)+1,row=t=>T.find(r=>r[0]===t);
   const maps=k=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(D.hallen[k].join(', '));
   const G=D.spiele.map(([d,t,h,a,b],i)=>{const heim=a===ME,opp=heim?b:a,e=d&&D.ergebnisse.find(r=>r[0]===d&&r[1]===a&&r[2]===b);
-    return{no:i+1,d,t,h,heim,opp,start:d&&at(d,t),res:e?(heim?[e[3],e[4]]:[e[4],e[3]]):null}});
+    const br=d&&D.berichte&&D.berichte[d];return{no:i+1,d,t,h,heim,opp,br,sr:br?br.schiedsrichter:d&&D.ansetzungen&&D.ansetzungen[d],start:d&&at(d,t),res:e?(heim?[e[3],e[4]]:[e[4],e[3]]):null}});
   const TG=G.filter(g=>g.d).sort((a,b)=>a.start-b.start),P=TG.filter(g=>g.res),nx=TG.find(g=>!g.res&&+g.start+2*36e5>+now),last=P[P.length-1];
   const wort=g=>g.res[0]>g.res[1]?'Sieg':g.res[0]<g.res[1]?'Niederlage':'Remis',erg=g=>g.res.join(':');
   $('lzT').textContent='Letztes Spiel: '+wort(last)+' '+erg(last);$('lzS').textContent=(last.heim?'zu Hause gegen ':'auswärts bei ')+last.opp+' am '+de(last.d);
@@ -101,11 +107,12 @@ function show(D){
     $('fDate').textContent=de(nx.d).slice(0,6);$('fDay').textContent=WD[nx.start.getDay()]+', '+nx.start.getFullYear();
     $('fTime').innerHTML=esc(nx.t)+' <small>Uhr</small>';$('fHeim').textContent=nx.heim?'Heimspiel':'Auswärts';$('fHall').textContent='Halle '+nx.h;
     $('addr').innerHTML='<strong>'+esc(h[0])+'</strong><br>'+esc(h[1]);$('route').href=maps(nx.h);
+    $('sr').hidden=false;$('sr').textContent='Schiedsrichter: '+(nx.sr||'noch nicht angesetzt');
     $('count').innerHTML=ms>0?'Noch <b>'+Math.floor(ms/864e5)+' Tage '+Math.floor(ms%864e5/36e5)+' Std.</b> bis zum Anwurf':'<b>Läuft gerade</b>';
     $('liveTxt').textContent='Nächstes Spiel: '+WD[nx.start.getDay()]+', '+de(nx.d)+', '+nx.t+' Uhr, '+(nx.heim?'gegen ':'bei ')+nx.opp;
     const a=row(ME),b=row(nx.opp),z=(t,x,y,f,kl)=>{const w=kl?x<y:x>y,v=kl?y<x:y>x;return'<tr><td>'+t+'</td><td'+(w?' class="win"':'')+'>'+f(x)+'</td><td'+(v?' class="win"':'')+'>'+f(y)+'</td></tr>'},id=x=>x;
     $('gcTitle').textContent='Gegner-Check: '+nx.opp;$('gcSub').textContent=de(nx.d)+' · '+h[0];$('gcOpp').textContent='Gegner';
-    $('gcBody').innerHTML=z('Tabellenplatz',pl(ME),pl(nx.opp),id,1)+z('Pluspunkte',a[2]*2+a[3],b[2]*2+b[3],id)+z('Siege',a[2],b[2],id)+z('Tore pro Spiel',a[5]/a[1],b[5]/b[1],k1)+z('Gegentore pro Spiel',a[6]/a[1],b[6]/b[1],k1,1)+z('Tordifferenz',a[5]-a[6],b[5]-b[6],vz);
+    $('gcBody').innerHTML=z('Tabellenplatz',pl(ME),pl(nx.opp),id,1)+z('Pluspunkte',a[2]*2+a[3],b[2]*2+b[3],id)+z('Siege',a[2],b[2],id)+z('Tore pro Spiel',a[5]/a[1],b[5]/b[1],k1)+z('Gegentore pro Spiel',a[6]/a[1],b[6]/b[1],k1,1)+z('Tordifferenz',a[5]-a[6],b[5]-b[6],vz)+(x=>{const p=x[ME],q=x[nx.opp];return p&&q?z('Siebenmeter-Quote',p[0]/p[1],q[0]/q[1],pc)+z('Zeitstrafen pro Spiel',p[3]/p[5],q[3]/q[5],k1,1)+z('Rote Karten',p[4],q[4],id,1):''})(D.teamstatistik||{});
     const du=P.filter(g=>g.opp===nx.opp);
     $('gcDuell').innerHTML=du.length?du.map(g=>li(de(g.d)+(g.heim?' zu Hause':' auswärts'),wort(g)+' '+erg(g))).join(''):'<li><span>Noch kein Duell in dieser Saison</span></li>';
     $('gcForm').innerHTML=D.ergebnisse.filter(r=>r[1]===nx.opp||r[2]===nx.opp).slice(-3).reverse().map(r=>{const hm=r[1]===nx.opp,s=hm?[r[3],r[4]]:[r[4],r[3]];return li(de(r[0]).slice(0,6)+' '+(hm?'gegen ':'bei ')+r[hm?2:1],s.join(':'))}).join('');
@@ -120,10 +127,29 @@ function show(D){
   $('diff').innerHTML=P.map(g=>{const x=g.res[0]-g.res[1],w=Math.abs(x)/mx*50;return'<div><span>'+de(g.d).slice(0,6)+' '+esc(g.opp)+'</span><i><u class="'+(x<0?'n':'')+'" style="width:'+w+'%;left:'+(x<0?50-w:50)+'%"></u></i><b>'+vz(x)+' <small>'+erg(g)+'</small></b></div>'}).join('');
   const su=f=>{const g=P.filter(x=>x.heim===f);return[g.length,g.filter(x=>x.res[0]>x.res[1]).length,g.filter(x=>x.res[0]<x.res[1]).length,g.reduce((s,x)=>s+x.res[0],0)+':'+g.reduce((s,x)=>s+x.res[1],0)]};
   const h=su(true),aw=su(false);$('ha').innerHTML='<thead><tr><th></th><th>Heim</th><th>Auswärts</th></tr></thead><tbody>'+['Spiele','Siege','Niederlagen','Tore'].map((t,i)=>'<tr><td>'+t+'</td><td>'+h[i]+'</td><td>'+aw[i]+'</td></tr>').join('')+'</tbody>';
-  $('sbody').innerHTML=W.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r[0])+'</td><td><span class="bar" style="width:'+Math.round(r[1]/W[0][1]*60)+'px"></span>'+r[1]+'</td><td>'+r[2]+'</td><td>'+k1(r[1]/r[2])+'</td><td class="hide-s">'+r[3]+'</td></tr>').join('');
+  // Spielerinnen: Summen aus allen Spielberichten [Name,Tore,7m,Versuche,Gelb,Zeitstrafen,Rot]
+  const S={};Object.values(D.berichte||{}).forEach(b=>b.spielerinnen.forEach(([n,...v])=>{const s=S[n]=S[n]||{n,sp:0,v:[0,0,0,0,0,0]};s.sp++;v.forEach((x,i)=>s.v[i]+=x)}));
+  const PL=Object.values(S).map(s=>({n:s.n,sp:s.sp,t:s.v[0],s:s.v[1],v:s.v[2],g:s.v[3],z:s.v[4],r:s.v[5],lp:(W.find(w=>w[0]===s.n)||[])[3]}));
+  const nu=v=>v?esc(v):'<span class="z">0</span>',sm=(a,b)=>b?a+'/'+b:'<span class="z">–</span>',qu=(a,b)=>b?pc(a/b):'<span class="z">–</span>';
+  const sortTab=(id,cols,rows,start)=>{const el=$(id);let k=start,up=!!cols[start][3];
+    const dr=()=>{const f=cols[k][1],rs=[...rows].sort((a,b)=>(f(a)-f(b))*(up?1:-1)||cols[start][1](b)-cols[start][1](a));
+      el.tHead.innerHTML='<tr><th>#</th><th>'+(id==='ptab'?'Spielerin':'Mannschaft')+'</th>'+cols.map((c,i)=>'<th'+(i===k?' aria-sort="'+(up?'ascending':'descending')+'"':'')+'><button type="button" data-i="'+i+'">'+c[0]+'</button></th>').join('')+'</tr>';
+      el.tBodies[0].innerHTML=rs.map((r,i)=>'<tr'+(r.n===ME?' class="me"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td>'+cols.map(c=>'<td>'+c[2](r)+'</td>').join('')+'</tr>').join('')};
+    el.tHead.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i===k)up=!up;else{k=i;up=!!cols[i][3]}dr();el.tHead.querySelector('[data-i="'+i+'"]').focus()};dr()};
+  const q=r=>r.v?r.s/r.v:-1;
+  if(PL.length){sortTab('ptab',[['Tore',r=>r.t,r=>nu(r.t)],['Sp.',r=>r.sp,r=>r.sp],['Ø Tore',r=>r.t/r.sp,r=>k1(r.t/r.sp)],['7 m',r=>r.s,r=>sm(r.s,r.v)],['7-m-Quote',q,r=>qu(r.s,r.v)],['Gelb',r=>r.g,r=>nu(r.g)],['2 Min.',r=>r.z,r=>nu(r.z)],['Rot',r=>r.r,r=>nu(r.r)],['Liga-Platz',r=>r.lp||999,r=>r.lp||'<span class="z">–</span>',1]],PL,0);
+    const nb=Object.keys(D.berichte).length,s=f=>PL.reduce((a,p)=>a+p[f],0),ts=(D.teamstatistik||{})[ME],bank=ts?ts[2]-s('g'):0;
+    $('ptab').tFoot.innerHTML='<tr><td></td><td>Summe</td>'+[s('t'),nb,k1(s('t')/nb),sm(s('s'),s('v')),qu(s('s'),s('v')),s('g'),s('z'),s('r'),''].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+    $('pnote').textContent='Aus '+nb+' Spielberichten addiert. 7 m = verwandelt/geworfen. Liga-Platz nur für die Top 100 der Torschützinnen.'+(bank>0?' Dazu kommen '+bank+' Gelbe Karten für die Bank.':'')}
+  const MT=T.filter(r=>D.teamstatistik&&D.teamstatistik[r[0]]).map(r=>{const x=D.teamstatistik[r[0]];return{n:r[0],sp:x[5],s:x[0],v:x[1],g:x[2],z:x[3],r:x[4]}});
+  if(MT.length)sortTab('mtab',[['2 Min.',r=>r.z,r=>nu(r.z)],['Ø 2 Min.',r=>r.z/r.sp,r=>k1(r.z/r.sp)],['Gelb',r=>r.g,r=>nu(r.g)],['Rot',r=>r.r,r=>nu(r.r)],['7 m',r=>r.s,r=>sm(r.s,r.v)],['7-m-Quote',q,r=>qu(r.s,r.v)],['Sp.',r=>r.sp,r=>r.sp]],MT,0);
+  const lt=(a,f)=>(a||[]).map((r,i)=>'<li'+(r[1]===ME?' class="me"':'')+'><span>'+(i+1)+'. '+esc(r[0])+' · '+esc(r[1])+'</span><b>'+f(r)+'</b></li>').join('');
+  $('ltT').innerHTML=lt((D.ligaspitze||{}).tore,r=>esc(r[2])+' in '+esc(r[3])+' Sp.');$('lt7').innerHTML=lt((D.ligaspitze||{}).siebenmeter,r=>esc(r[2])+'/'+esc(r[3]));
   $('goTab').textContent='Platz '+pl(ME)+' mit '+(m[2]*2+m[3])+':'+(m[4]*2+m[3])+' Punkten';$('goStat').textContent='Beste Werferin: '+W[0][0]+' mit '+W[0][1]+' Toren';$('goDays').textContent=G.length+' Spiele'+(nx?', nächstes am '+de(nx.d):'');
   const hk=[...new Set(G.map(g=>g.h))];$('goHalls').textContent=hk.length+' Hallen mit Route';$('calSub').textContent='Alle '+G.length+' Spiele';$('stand').textContent='Stand '+D.stand;
-  const day=g=>{const x=D.hallen[g.h];return'<details class="'+(g===nx?'next':g.res?'past':'')+'"'+(g===nx?' open':'')+'><summary><span class="no">'+g.no+'</span><span class="dt"><b>'+(g.d?de(g.d):'Termin offen')+'</b><span>'+(g.d?WD[g.start.getDay()]+', '+g.t+' Uhr':'wird neu angesetzt')+'</span></span><span class="opp">'+(g.heim?'gegen ':'bei ')+'<b>'+esc(g.opp)+'</b></span><span class="hall"><b>'+(g.heim?'Heim':'Auswärts')+'</b><br><span>Halle '+g.h+'</span></span><span>'+(g===nx?'<span class="tag">Als Nächstes</span>':g.res?'<span class="res'+(g.res[0]>g.res[1]?' w':'')+'">'+erg(g)+'<br><small>'+wort(g)+'</small></span>':'')+'</span></summary><div class="pairs"><div>'+esc(x[0])+', '+esc(x[1])+' · <a href="'+maps(g.h)+'" target="_blank" rel="noopener">Route</a></div></div></details>'};
+  const rep=g=>{const l=(t,v)=>'<div><b>'+t+':</b> '+esc(v)+'</div>';let s=g.d?l('Schiedsrichter',g.sr||(g.res?'nicht bekannt':'noch nicht angesetzt')):'';if(g.br){const L=g.br.spielerinnen,hz=g.br.halbzeit.split(':'),st=(i,t)=>L.filter(p=>p[i]).map(p=>p[0]+(p[i]>1?' '+p[i]+'×':'')).join(', ')||t;
+    s+=l('Halbzeit',(g.heim?hz:hz.reverse()).join(':'))+l('Tore',L.filter(p=>p[1]).sort((a,b)=>b[1]-a[1]).map(p=>p[0]+' '+p[1]+(p[3]?' ('+p[2]+'/'+p[3]+' 7 m)':'')).join(', '))+l('Zeitstrafen',st(5,'keine'))+l('Gelbe Karten',st(4,'keine'))+(L.some(p=>p[6])?l('Rote Karten',st(6,'')):'')}return'<div class="rep">'+s+'</div>'};
+  const day=g=>{const x=D.hallen[g.h];return'<details class="'+(g===nx?'next':g.res?'past':'')+'"'+(g===nx?' open':'')+'><summary><span class="no">'+g.no+'</span><span class="dt"><b>'+(g.d?de(g.d):'Termin offen')+'</b><span>'+(g.d?WD[g.start.getDay()]+', '+g.t+' Uhr':'wird neu angesetzt')+'</span></span><span class="opp">'+(g.heim?'gegen ':'bei ')+'<b>'+esc(g.opp)+'</b></span><span class="hall"><b>'+(g.heim?'Heim':'Auswärts')+'</b><br><span>Halle '+g.h+'</span></span><span>'+(g===nx?'<span class="tag">Als Nächstes</span>':g.res?'<span class="res'+(g.res[0]>g.res[1]?' w':'')+'">'+erg(g)+'<br><small>'+wort(g)+'</small></span>':'')+'</span></summary><div class="pairs">'+rep(g)+'<div>'+esc(x[0])+', '+esc(x[1])+' · <a href="'+maps(g.h)+'" target="_blank" rel="noopener">Route</a></div></div></details>'};
   $('days').innerHTML='<h3 class="ph">Hinrunde</h3>'+G.slice(0,11).map(day).join('')+'<h3 class="ph">Rückrunde</h3>'+G.slice(11).map(day).join('');
   $('halls').innerHTML=hk.sort((a,b)=>G.filter(g=>g.h===b).length-G.filter(g=>g.h===a).length).map(k=>{const n=G.filter(g=>g.h===k).length,x=D.hallen[k];return'<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span><em>'+(k==='651'?'Heimhalle · ':'')+n+(n>1?' Spiele':' Spiel')+'</em> · <a href="'+maps(k)+'" target="_blank" rel="noopener">Karte</a></div>'}).join('');
   const M=[];for(let y=2026,o=8;y<2027||o<=4;){M.push([y,o]);if(++o>11){o=0;y++}}
@@ -132,7 +158,7 @@ function show(D){
     let s=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>'<div class="wd">'+w+'</div>').join('')+'<div class="c o"></div>'.repeat((new Date(y,o,1).getDay()+6)%7);
     for(let d=1;d<=new Date(y,o+1,0).getDate();d++){const k=pre+pad(d),g=by[k];s+=g?'<button type="button" class="c'+(g.res?' done':'')+(k===sel?' sel':'')+'" data-k="'+k+'" aria-label="'+d+'. '+MN[o]+', '+esc(g.opp)+'">'+d+'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 6l4 3-1.500 5h-5L6 9z" fill="currentColor"/></svg></button>':'<div class="c'+(k===now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())?' today':'')+'">'+d+'</div>'}
     $('grid').innerHTML=s;const g=sel.startsWith(pre)&&by[sel];
-    $('info').innerHTML=g?'<b>'+(g.heim?'Heimspiel gegen ':'Auswärts bei ')+esc(g.opp)+'</b><br>'+WD[g.start.getDay()]+', '+de(g.d)+', '+g.t+' Uhr<br>'+esc(D.hallen[g.h].join(', '))+(g.res?'<br>'+wort(g)+' '+erg(g):' · <a href="'+maps(g.h)+'" target="_blank" rel="noopener">Route</a>'):'Tippe auf einen markierten Tag, um die Details zu sehen.'};
+    $('info').innerHTML=g?'<b>'+(g.heim?'Heimspiel gegen ':'Auswärts bei ')+esc(g.opp)+'</b><br>'+WD[g.start.getDay()]+', '+de(g.d)+', '+g.t+' Uhr<br>'+esc(D.hallen[g.h].join(', '))+(g.sr?'<br>Schiedsrichter: '+esc(g.sr):'')+(g.res?'<br>'+wort(g)+' '+erg(g):' · <a href="'+maps(g.h)+'" target="_blank" rel="noopener">Route</a>'):'Tippe auf einen markierten Tag, um die Details zu sehen.'};
   $('grid').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;draw()}};$('prev').onclick=()=>{if(mi){mi--;draw()}};$('next').onclick=()=>{if(mi<M.length-1){mi++;draw()}};
   $('openCal').onclick=()=>{draw();$('cal').showModal()};$('close').onclick=()=>$('cal').close();$('cal').onclick=e=>{if(e.target===$('cal'))$('cal').close()};
   route();
