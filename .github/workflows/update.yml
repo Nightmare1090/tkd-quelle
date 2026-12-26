@@ -12,10 +12,17 @@ on:
 
 permissions:
   contents: write
+  pages: write
+
+concurrency:
+  group: tkd-update
+  cancel-in-progress: false
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,3 +43,37 @@ jobs:
             git commit -m "Tabelle aktualisiert"
             git push
           fi
+
+      - name: GitHub Pages veröffentlichen und öffentliche Daten prüfen
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          SITE: https://nightmare1090.github.io/tkd-quelle
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Nur den auf main gespeicherten Stand prüfen, auch nach einem Abruffehler.
+          git fetch --no-tags origin main
+          rev=$(git rev-parse FETCH_HEAD)
+          git show "$rev:data.json" > "$RUNNER_TEMP/expected.json"
+          python -m json.tool "$RUNNER_TEMP/expected.json" >/dev/null
+          online() {
+            curl -fsS --max-time 12 "$SITE/data.json?check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$1" -o "$RUNNER_TEMP/public.json" &&
+              cmp -s "$RUNNER_TEMP/expected.json" "$RUNNER_TEMP/public.json"
+          }
+          if [[ "$MANUAL" != true ]] && online initial; then
+            echo "Die veröffentlichten Daten sind bereits aktuell."
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
+          for i in {1..24}; do
+            sleep 10
+            if gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.commit,.status] | join(" ")' > "$RUNNER_TEMP/status" &&
+               grep -qx "$rev built" "$RUNNER_TEMP/status" && online "$i"; then
+              echo "GitHub Pages bestätigt. Öffentliche data.json entspricht $rev."
+              exit 0
+            fi
+          done
+          echo "::error::Veröffentlichung nicht bestätigt. Nächster Zeitplan prüft erneut."
+          exit 1
