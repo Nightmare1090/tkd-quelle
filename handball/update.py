@@ -93,7 +93,7 @@ def kurzname(n: str) -> str:
     gross = re.search(r"[^\W\d_]", re.sub(r"^(?:[a-zäöüß']+\s+)+", "", nach))
     if not vor or not gross:
         raise Fehler("Name einer Spielerin nicht lesbar")
-    return f"{vor} {gross.group(0).upper()}."
+    return f"{vor.split()[0]} {gross.group(0).upper()}."  # nur der erste Vorname
 
 
 def zahl(s: str) -> int:
@@ -136,7 +136,7 @@ def spielplan() -> list:
             s["bericht"] = (z[7].find("a", href=re.compile("groupMeetingReport")) or {}).get("href")
             if not s["datum"]:
                 raise Fehler("Ergebnis ohne Datum")
-        elif re.fullmatch(r"[^\W\d_][^\s/]*\.(/[^\W\d_][^\s/]*\.)?", feld) and z[7].find(title=True):
+        elif re.fullmatch(r"[^\W\d_][^\s/]*\.(/[^\W\d_][^\s/]*)?", feld) and z[7].find(title=True):
             s["sr"] = feld
         elif feld:
             print(f"::warning::Unbekannter Eintrag „{feld}“ im Spielplan ({s['heim']} - {s['gast']})")

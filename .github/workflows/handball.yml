@@ -1,0 +1,67 @@
+name: Handball aktualisieren
+
+on:
+  schedule:
+    # Alle 4 Stunden. Zeiten in UTC (Winterzeit +1, Sommerzeit +2). GitHub startet oft etwas später.
+    - cron: "17 */4 * * *"
+  workflow_dispatch:       # per Knopfdruck
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: handball-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r handball/requirements.txt
+      - run: python handball/update.py
+      - name: Änderungen speichern
+        run: |
+          if git diff --quiet handball/data.json; then
+            echo "Nichts Neues"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add handball/data.json
+          git commit -m "Handball aktualisiert"
+          git push || { git pull --rebase origin main && git push; }
+
+      - name: Veröffentlichen und öffentliche Daten prüfen
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: https://nightmare1090.github.io/tkd-quelle/handball/data.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          git show FETCH_HEAD:handball/data.json > "$RUNNER_TEMP/expected.json"
+          online() {
+            curl -fsS --max-time 12 "$SITE?check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$1" -o "$RUNNER_TEMP/public.json" &&
+              cmp -s "$RUNNER_TEMP/expected.json" "$RUNNER_TEMP/public.json"
+          }
+          if online initial; then
+            echo "Die veröffentlichten Daten sind aktuell."
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
+          for i in {1..24}; do
+            sleep 10
+            if online "$i"; then echo "Veröffentlicht."; exit 0; fi
+          done
+          echo "::error::Veröffentlichung nicht bestätigt. Der nächste Lauf prüft erneut."
+          exit 1
