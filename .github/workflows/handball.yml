@@ -1,9 +1,8 @@
 name: Handball aktualisieren
 
 on:
-  schedule:
-    # Alle 4 Stunden. Zeiten in UTC (Winterzeit +1, Sommerzeit +2). GitHub startet oft etwas später.
-    - cron: "17 */4 * * *"
+  # Kein Zeitplan: nuLiga lehnt diese Abrufe ab (Fehler 403, Test am 27.12.2026).
+  # Erst mit Erlaubnis von nuLiga/HVB wieder einschalten: schedule mit cron "17 */4 * * *".
   workflow_dispatch:       # per Knopfdruck
 
 permissions:
