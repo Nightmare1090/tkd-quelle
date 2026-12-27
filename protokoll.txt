@@ -1,1 +1,2 @@
 2026-12-27 17:17:20 CET | Schritt 1 | geht | Repository lag schon in der Sitzung (/home/claude/tkd-quelle), add_repo nicht noetig; Zweig von origin/main 56c320f angelegt; lokaler Stand war vor git fetch veraltet (5f14ea4)
+2026-12-27 17:17:30 CET | Schritt 2 | geht | WebSearch (vorher per ToolSearch nachgeladen) mit allowed_domains: 9 Treffer, erster ist clubTeams?club=33021
