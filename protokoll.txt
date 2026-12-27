@@ -2,3 +2,8 @@
 27.12.2026 17:29:45 | Schritt 2 WebSearch | geht | 9 Treffer, Vereinsseite clubTeams?club=33021 gefunden | retrieved_at: von der Suche nicht geliefert
 27.12.2026 17:30:21 | Schritt 3 Vereinsseite (club=33021) | geht | HTTP 200, vollständig, gespeicherte Kopie | retrieved_at: 2026-12-27 09:50 UTC
 27.12.2026 17:30:21 | Schritt 3 Staffelseite (group=495108) | geht | HTTP 200, vollständig, gespeicherte Kopie | retrieved_at: 2026-12-26 18:51 UTC
+27.12.2026 17:32:43 | Schritt 3 Spielplan (Gesamt) offset 0 | geht | HTTP 200, wörtlich bis Zeichen 39776, abgeschnitten | retrieved_at: 2026-12-26 17:49 UTC
+27.12.2026 17:32:43 | Schritt 3 Spielplan (Gesamt) offset 39776 | geht | HTTP 200, wörtlich bis Zeichen 79552, abgeschnitten | retrieved_at: 2026-12-26 17:49 UTC
+27.12.2026 17:32:43 | Schritt 3 Spielplan (Gesamt) offset 79552 | geht | HTTP 200, bis Seitenende, zusammen 132 Spiele | retrieved_at: 2026-12-26 17:49 UTC
+27.12.2026 17:32:43 | Schritt 3 Mannschaftsseite Blau-Weiß 1890 | geht | HTTP 200, vollständig, 22 Spiele | retrieved_at: 2026-12-26 17:42 UTC
+27.12.2026 17:32:43 | Schritt 3 Staffel- und Mannschaftsstatistik | geht | HTTP 200, vollständig, 12 Teams, 62/132 Spiele | retrieved_at: 2026-12-26 18:52 UTC
