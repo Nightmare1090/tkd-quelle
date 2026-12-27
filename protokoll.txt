@@ -7,3 +7,7 @@
 27.12.2026 17:32:43 | Schritt 3 Spielplan (Gesamt) offset 79552 | geht | HTTP 200, bis Seitenende, zusammen 132 Spiele | retrieved_at: 2026-12-26 17:49 UTC
 27.12.2026 17:32:43 | Schritt 3 Mannschaftsseite Blau-Weiß 1890 | geht | HTTP 200, vollständig, 22 Spiele | retrieved_at: 2026-12-26 17:42 UTC
 27.12.2026 17:32:43 | Schritt 3 Staffel- und Mannschaftsstatistik | geht | HTTP 200, vollständig, 12 Teams, 62/132 Spiele | retrieved_at: 2026-12-26 18:52 UTC
+27.12.2026 17:34:22 | Schritt 3 Tore pro Spieler offset 0 | geht | HTTP 200, wörtlich bis Zeichen 39782, abgeschnitten | retrieved_at: 2026-12-26 17:44 UTC
+27.12.2026 17:34:22 | Schritt 3 Tore pro Spieler offset 39782 | geht | HTTP 200, bis Seitenende, 100 Ränge | retrieved_at: 2026-12-26 17:44 UTC
+27.12.2026 17:34:22 | Schritt 3 7m-Tore pro Spieler | geht | HTTP 200, vollständig | retrieved_at: 2026-12-26 18:52 UTC
+27.12.2026 17:34:22 | Schritt 3 Spielbericht 19.12.2026 | geht | HTTP 200, vollständig, auf der Seite noch nicht genehmigt | retrieved_at: 2026-12-26 18:52 UTC
