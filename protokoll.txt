@@ -11,3 +11,15 @@
 27.12.2026 17:34:22 | Schritt 3 Tore pro Spieler offset 39782 | geht | HTTP 200, bis Seitenende, 100 Ränge | retrieved_at: 2026-12-26 17:44 UTC
 27.12.2026 17:34:22 | Schritt 3 7m-Tore pro Spieler | geht | HTTP 200, vollständig | retrieved_at: 2026-12-26 18:52 UTC
 27.12.2026 17:34:22 | Schritt 3 Spielbericht 19.12.2026 | geht | HTTP 200, vollständig, auf der Seite noch nicht genehmigt | retrieved_at: 2026-12-26 18:52 UTC
+27.12.2026 17:34:30 | Schritt 4 Feld tabelle | gleich | 12 Teams, je Spiele/S/U/N/Tore/Gegentore | retrieved_at: 2026-12-26 18:51 UTC
+27.12.2026 17:34:30 | Schritt 4 Feld ergebnisse | gleich | 62 Ergebnisse auf der Seite, 62 in data.json | retrieved_at: 2026-12-26 17:49 UTC
+27.12.2026 17:34:30 | Schritt 4 Feld spiele | gleich | 22 eigene Spiele, Datum/Zeit/Halle/Heim/Gast; Platzhalter 01.01.2027 00:01 = null | retrieved_at: 2026-12-26 17:49 UTC
+27.12.2026 17:34:30 | Schritt 4 Feld ansetzungen | gleich | 2 Ansetzungen | retrieved_at: 2026-12-26 17:49 UTC
+27.12.2026 17:34:30 | Schritt 4 Feld werferinnen | gleich | 9 Spielerinnen, Tore/Spiele/Rang | retrieved_at: 2026-12-26 17:44 UTC
+27.12.2026 17:34:30 | Schritt 4 Feld teamstatistik | gleich | 12 Teams, je 7m-Tore/7m-Versuche/Gelb/Zeitstrafen/Rot/Spiele | retrieved_at: 2026-12-26 18:52 UTC
+27.12.2026 17:34:30 | Schritt 4 Feld ligaspitze.tore | gleich | 5 Einträge, Tore/Spiele | retrieved_at: 2026-12-26 17:44 UTC
+27.12.2026 17:34:30 | Schritt 4 Feld ligaspitze.siebenmeter | gleich | 5 Einträge, 7m-Tore/Versuche | retrieved_at: 2026-12-26 18:52 UTC
+27.12.2026 17:34:30 | Schritt 4 Feld berichte 19.12.2026 halbzeit | gleich | 10:9 | retrieved_at: 2026-12-26 18:52 UTC
+27.12.2026 17:34:30 | Schritt 4 Feld berichte 19.12.2026 schiedsrichter | gleich | Kürzel verglichen | retrieved_at: 2026-12-26 18:52 UTC
+27.12.2026 17:34:30 | Schritt 4 Feld berichte 19.12.2026 spielerinnen | gleich | 13 Spielerinnen, Tore/7m-Tore/7m-Versuche/Gelb/Zeitstrafen/Rot, Summe 26 | retrieved_at: 2026-12-26 18:52 UTC
+27.12.2026 17:34:30 | Schritt 4 Hinweis | nicht geprüft | hallen (Namen/Adressen; nur Hallennummern verglichen) und ältere berichte, waren nicht Teil des Auftrags | retrieved_at: -
