@@ -1,0 +1,14 @@
+name: Handball Zugriffstest
+on:
+  push:
+    branches: [handball-skript-test]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests==2.32.3 beautifulsoup4==4.12.3
+      - run: python probe/probe.py
