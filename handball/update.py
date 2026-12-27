@@ -37,7 +37,7 @@ VEREINE = {
     "Blau-Weiß 1890": "Blau-Weiß 1890", "Sport-Verein 1892": "BSV 92", "Pro Sport": "Pro Sport 24",
     "Lichtenrade": "VfL Lichtenrade", "Rudow": "TSV Rudow", "Spandau": "VfV Spandau II",
     "Rotation": "SG Rotation Prenzlauer Berg", "OSC-Schöneberg": "SG OSF Berlin II",
-    "Turn-Verein von 1850": "BTV 1850", "NARVA": "SG NARVA Berlin",
+    "Verein von 1850": "BTV 1850", "NARVA": "SG NARVA Berlin",
 }
 
 
@@ -139,7 +139,7 @@ def spielplan() -> list:
         elif re.fullmatch(r"[^\W\d_][^\s/]*\.(/[^\W\d_][^\s/]*\.)?", feld) and z[7].find(title=True):
             s["sr"] = feld
         elif feld:
-            print(f"::warning::Unbekannter Eintrag im Spielplan ({s['heim']} - {s['gast']})")
+            print(f"::warning::Unbekannter Eintrag „{feld}“ im Spielplan ({s['heim']} - {s['gast']})")
         out.append(s)
     return out
 
