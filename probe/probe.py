@@ -1,28 +1,25 @@
 import re,time,requests
 from bs4 import BeautifulSoup
-B="https://hvberlin-handball.liga.nu/cgi-bin/WebObjects/nuLigaHBDE.woa/wa/"
+R="https://hvberlin-handball.liga.nu"
+B=R+"/cgi-bin/WebObjects/nuLigaHBDE.woa/wa/"
 L="championship=HVBerlin+26%2F27&group=495108"
 UA={"User-Agent":"Mozilla/5.0 (Blau-Weiss-1890-Handballseite Update)"}
 def get(u):
-    r=requests.get(u,headers=UA,timeout=60);time.sleep(2)
-    print("\n#####",r.status_code,len(r.text),r.encoding,r.headers.get("content-type"),r.url);return r.text
+    r=requests.get(u,headers=UA,timeout=60);time.sleep(2);print("####",r.status_code,r.url);return r.text
 def mask(s): return re.sub(r"([A-ZÄÖÜ])[a-zäöüßéè]+",r"\1x",s)
-def dump(html,m,n=9):
-    for i,t in enumerate(BeautifulSoup(html,"html.parser").find_all("table")):
-        rows=t.find_all("tr");print("== table",i,t.get("class"),len(rows))
-        for r in rows[:n]+rows[-2:]:
-            print([(c.name,c.get("colspan"),(mask if m and c.name=="td" else str)(c.get_text("|",strip=True))[:70]) for c in r.find_all(["td","th"])])
-print(get("https://hvberlin-handball.liga.nu/robots.txt")[:800])
-h=get(B+"groupPage?"+L);dump(h,0,14)
-h=get(B+"teamPortrait?teamtable=2242643&pageState=vorrunde&"+L);dump(h,1,30)
-print(set(re.findall(r'href="([^"]*pageState[^"]*)"',h)))
-h=get(B+"groupPage?displayTyp=vorrunde&displayDetail=meetings&"+L);dump(h,0,40)
-print(set(re.findall(r'href="([^"]*display[^"]*)"',h)))
-ids=re.findall(r'href="([^"]*groupMeetingReport[^"]*)"',h);print(ids[:3],len(ids))
-h=get(B+"groupPage?displayTyp=gesamt&displayDetail=meetings&"+L);dump(h,0,3)
-for d in ("playerGoals","playerSevenMeterGoals","groupAndTeams"):
-    h=get(B+"groupMeetingStatistics?displayType="+d+"&"+L);dump(h,d!="groupAndTeams",16)
-if ids:
-    h=get("https://hvberlin-handball.liga.nu"+ids[0].replace("&amp;","&"));dump(h,1,30)
-    s=BeautifulSoup(h,"html.parser")
-    print([mask(x.get_text("|",strip=True))[:200] for x in s.find_all(["h1","h2","h3"])])
+h=get(B+"groupPage?displayTyp=vorrunde&displayDetail=meetings&"+L)
+s=BeautifulSoup(h,"html.parser");rows=s.find("table",class_="result-set").find_all("tr")
+for r in rows:
+    if "210016" in r.text or "210009" in r.text or "210066" in r.text or "210000" in r.text: print(re.sub(r"\s+"," ",str(r)))
+hrefs=[a["href"] for a in s.find_all("a",href=True) if "court" in a["href"].lower()]
+print(hrefs[:3],"Legende:",[t for t in s.stripped_strings if "verlegt" in t.lower() or "wertung" in t.lower()][:5])
+if hrefs:
+    c=BeautifulSoup(get(R+hrefs[0]),"html.parser").find(id="content") or ""
+    print(re.sub(r"\s+"," ",str(c))[:2500])
+for r in rows:
+    a=r.find("a",href=re.compile("groupMeetingReport"))
+    if a and ("210031" in r.text):
+        p=BeautifulSoup(get(R+a["href"]),"html.parser")
+        for t in p.find_all("table"):
+            print("==",len(t.find_all("tr")))
+            for x in t.find_all("tr")[:9]: print([mask(c.get_text("|",strip=True))[:90] for c in x.find_all(["td","th"])])
