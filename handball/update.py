@@ -58,6 +58,8 @@ def seite(url: str) -> BeautifulSoup:
             return BeautifulSoup(r.text, "html.parser")
         except requests.RequestException as e:
             grund = e
+            if e.response is not None and e.response.status_code in (403, 429):
+                break  # nuLiga lehnt ab: nicht nachbohren, der nächste geplante Lauf versucht es wieder
             time.sleep(10 * (versuch + 1))
     code = grund.response.status_code if grund.response is not None else type(grund).__name__
     raise Fehler(f"nuLiga nicht erreichbar ({code}): {url.split('/wa/')[-1]}")
