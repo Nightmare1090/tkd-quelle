@@ -10,5 +10,5 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q requests==2.32.3 beautifulsoup4==4.12.3
+      - run: pip install -q requests==2.32.3 beautifulsoup4==4.12.3 tzdata
       - run: python probe/probe.py
