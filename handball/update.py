@@ -59,7 +59,8 @@ def seite(url: str) -> BeautifulSoup:
         except requests.RequestException as e:
             grund = e
             time.sleep(10 * (versuch + 1))
-    raise Fehler(f"nuLiga nicht erreichbar: {type(grund).__name__}")
+    code = grund.response.status_code if grund.response is not None else type(grund).__name__
+    raise Fehler(f"nuLiga nicht erreichbar ({code}): {url.split('/wa/')[-1]}")
 
 
 def zeilen(tab) -> list:
