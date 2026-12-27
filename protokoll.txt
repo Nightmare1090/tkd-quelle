@@ -25,3 +25,4 @@
 27.12.2026 17:34:30 | Schritt 4 Hinweis | nicht geprüft | hallen (Namen/Adressen; nur Hallennummern verglichen) und ältere berichte, waren nicht Teil des Auftrags | retrieved_at: -
 27.12.2026 17:34:32 | Schritt 5 pruefe.py | geht | Exit 0: Alles stimmig | retrieved_at: -
 27.12.2026 17:34:40 | Schritt 6 Hochladen | geht | nur stand 26.12.2026 -> 27.12.2026, pruefe.py Exit 0: Alles stimmig, Commit 9e8d1c9 gepusht, git diff gegen origin/main: handball/data.json 1 Zeile, sonst nur protokoll.txt | retrieved_at: -
+27.12.2026 17:34:42 | Schritt 7 | FERTIG
